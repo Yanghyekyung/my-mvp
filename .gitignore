@@ -1,5 +1,6 @@
 # 비밀 값
 .env
+.env.local
 .env.*
 !.env.example
 
