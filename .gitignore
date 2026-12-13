@@ -5,3 +5,17 @@
 
 # macOS
 .DS_Store
+
+# Next.js
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# 기타
+.vercel
+coverage/
+npm-debug.log*
+*.pem
