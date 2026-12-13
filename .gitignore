@@ -1,0 +1,7 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
