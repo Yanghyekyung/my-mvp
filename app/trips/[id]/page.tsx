@@ -54,7 +54,9 @@ async function Trip({ id }: { id: string }) {
       <p className="text-sm text-gray-600">
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
-      <RiskAlerts countryCode={trip.country_code} />
+      <Suspense fallback={<p>위험지역 불러오는 중…</p>}>
+        <RiskAlerts countryCode={trip.country_code} />
+      </Suspense>
       <h2 className="font-bold">기본 준비물</h2>
       <ul className="list-disc pl-5">
         {PACKING_ITEMS.map((item) => (
