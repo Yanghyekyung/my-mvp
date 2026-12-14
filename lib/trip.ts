@@ -37,3 +37,9 @@ export function checkDates(departOn: string, returnOn: string, today: string) {
 export function stayDays(departOn: string, returnOn: string) {
   return (Date.parse(returnOn) - Date.parse(departOn)) / 86_400_000 + 1;
 }
+
+// 확인 기준일이 maxDays일을 넘었는지 한국 날짜로 센다. 딱 maxDays일이면 아직 아니다.
+export function isStale(checkedAt: string, maxDays: number, now = new Date()) {
+  const checked = todayInKorea(new Date(checkedAt));
+  return stayDays(checked, todayInKorea(now)) - 1 > maxDays;
+}

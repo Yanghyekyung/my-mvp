@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
+import RiskAlerts from "./RiskAlerts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,9 +33,10 @@ async function Trip({ id }: { id: string }) {
   if (!UUID.test(id)) return <Missing />;
   const { data: trip, error } = await supabase
     .from("trips")
-    .select("depart_on, return_on, countries(name_ko)")
+    .select("country_code, depart_on, return_on, countries(name_ko)")
     .eq("id", id)
     .maybeSingle<{
+      country_code: string;
       depart_on: string;
       return_on: string;
       countries: { name_ko: string };
@@ -52,6 +54,7 @@ async function Trip({ id }: { id: string }) {
       <p className="text-sm text-gray-600">
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
+      <RiskAlerts countryCode={trip.country_code} />
       <h2 className="font-bold">기본 준비물</h2>
       <ul className="list-disc pl-5">
         {PACKING_ITEMS.map((item) => (
