@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { fetchAlerts, MOFA_ALERT_PAGE, saveAlerts } from "@/lib/riskAlerts";
+import { REVIEWED_ON, splitByRegion } from "@/lib/riskRegions";
 import { createClient } from "@/lib/supabase/server";
 import SourceNote from "./SourceNote";
 
@@ -56,12 +57,39 @@ async function loadAlerts(countryCode: string) {
   };
 }
 
+function AlertList({ alerts }: { alerts: (Alert & { note?: string })[] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {alerts.map((alert) => (
+        <li key={`${alert.level} ${alert.region_text}`}>
+          <p>
+            <strong>{alert.level}</strong> · {alert.region_text}
+          </p>
+          {alert.note && <p className="text-sm text-amber-700">{alert.note}</p>}
+          <SourceNote
+            sourceUrl={alert.source_url}
+            checkedAt={alert.fetched_at}
+            maxAgeDays={MAX_AGE_DAYS}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function RiskAlerts({
   countryCode,
+  city,
 }: {
   countryCode: string;
+  city: string | null;
 }) {
   const result = await loadAlerts(countryCode);
+  // 지역이 없는 예전 체크리스트와 경보 0건은 나누지 않는다.
+  const split =
+    result && city && result.alerts.length > 0
+      ? splitByRegion(countryCode, city, result.alerts)
+      : null;
 
   return (
     <section className="flex flex-col gap-2">
@@ -83,21 +111,44 @@ export default async function RiskAlerts({
             </p>
           )}
 
-          {result.alerts.length > 0 ? (
-            <ul className="flex flex-col gap-3">
-              {result.alerts.map((alert) => (
-                <li key={`${alert.level} ${alert.region_text}`}>
-                  <p>
-                    <strong>{alert.level}</strong> · {alert.region_text}
-                  </p>
+          {split ? (
+            <>
+              {split.here.length > 0 ? (
+                <AlertList alerts={split.here} />
+              ) : (
+                <>
+                  <p>{city}에 해당하는 경보는 목록에 없습니다</p>
                   <SourceNote
-                    sourceUrl={alert.source_url}
-                    checkedAt={alert.fetched_at}
+                    sourceUrl={MOFA_ALERT_PAGE}
+                    checkedAt={result.alerts[0].fetched_at}
                     maxAgeDays={MAX_AGE_DAYS}
                   />
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+              {split.elsewhere.length > 0 && (
+                <details>
+                  <summary className="cursor-pointer underline">
+                    이 나라의 다른 지역 경보 {split.elsewhere.length}건
+                  </summary>
+                  <div className="mt-2">
+                    <AlertList alerts={split.elsewhere} />
+                  </div>
+                </details>
+              )}
+              <p className="text-sm text-gray-600">
+                지역 구분은 {REVIEWED_ON}에 외교부 문구를 읽고 이 서비스에서
+                정리했습니다. 가는 곳이 도시 밖이면 원문을 확인하세요.
+              </p>
+            </>
+          ) : result.alerts.length > 0 ? (
+            <>
+              {city && (
+                <p className="text-sm text-amber-700">
+                  지역별로 나누지 못해 나라 전체 경보를 보여 줍니다.
+                </p>
+              )}
+              <AlertList alerts={result.alerts} />
+            </>
           ) : result.refresh === "updated" ? (
             <>
               <p>조회된 경보 없음</p>

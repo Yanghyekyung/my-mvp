@@ -34,20 +34,27 @@ async function Trip({ id }: { id: string }) {
   if (!UUID.test(id)) return <Missing />;
   const { data: trip, error } = await supabase
     .from("trips")
-    .select("country_code, depart_on, return_on, countries(name_ko)")
+    .select(
+      "country_code, city_id, depart_on, return_on, countries(name_ko), cities(name_ko)",
+    )
     .eq("id", id)
     .maybeSingle<{
       country_code: string;
+      city_id: number | null;
       depart_on: string;
       return_on: string;
       countries: { name_ko: string };
+      cities: { name_ko: string } | null;
     }>();
   if (error) throw new Error("체크리스트를 불러오지 못했습니다.");
   if (!trip) return <Missing />;
 
   return (
     <>
-      <h1 className="text-xl font-bold">{trip.countries.name_ko}</h1>
+      <h1 className="text-xl font-bold">
+        {trip.countries.name_ko}
+        {trip.cities && ` · ${trip.cities.name_ko}`}
+      </h1>
       <p>
         {trip.depart_on} ~ {trip.return_on} · 체류{" "}
         {stayDays(trip.depart_on, trip.return_on)}일
@@ -56,11 +63,15 @@ async function Trip({ id }: { id: string }) {
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
       <Suspense fallback={<p>위험지역 불러오는 중…</p>}>
-        <RiskAlerts countryCode={trip.country_code} />
+        <RiskAlerts
+          countryCode={trip.country_code}
+          city={trip.cities?.name_ko ?? null}
+        />
       </Suspense>
       <Suspense fallback={<p>날씨 불러오는 중…</p>}>
         <Weather
           countryCode={trip.country_code}
+          cityId={trip.city_id}
           departOn={trip.depart_on}
           returnOn={trip.return_on}
         />

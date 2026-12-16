@@ -26,8 +26,9 @@ async function Account() {
 
   const { data: countries, error } = await supabase
     .from("countries")
-    .select("code, name_ko")
-    .order("name_ko");
+    .select("code, name_ko, cities(id, name_ko)")
+    .order("name_ko")
+    .order("sort_order", { referencedTable: "cities" });
 
   return (
     <div className="flex flex-col gap-6">

@@ -17,6 +17,7 @@ export async function createTrip(
   if (!auth?.claims) redirect("/login");
 
   const countryCode = String(formData.get("country_code") ?? "");
+  const cityId = String(formData.get("city_id") ?? "");
   const departOn = String(formData.get("depart_on") ?? "");
   const returnOn = String(formData.get("return_on") ?? "");
 
@@ -33,11 +34,21 @@ export async function createTrip(
   if (countryError) return { error: SAVE_FAILED };
   if (!country) return { error: "목적지를 골라 주세요." };
 
+  // 지역 목록이 있는 나라는 그 나라의 지역을 골라야 한다.
+  const { data: cities, error: cityError } = await supabase
+    .from("cities")
+    .select("id")
+    .eq("country_code", countryCode);
+  if (cityError) return { error: SAVE_FAILED };
+  if (cities.length > 0 && !cities.some((city) => String(city.id) === cityId))
+    return { error: "지역을 골라 주세요." };
+
   // user_id는 DB가 로그인한 사용자로 채운다.
   const { data: trip, error } = await supabase
     .from("trips")
     .insert({
       country_code: countryCode,
+      city_id: cities.length > 0 ? Number(cityId) : null,
       depart_on: departOn,
       return_on: returnOn,
     })

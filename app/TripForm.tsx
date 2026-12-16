@@ -1,13 +1,20 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { createTrip } from "./actions";
 
 export default function TripForm({
   countries,
 }: {
-  countries: { code: string; name_ko: string }[];
+  countries: {
+    code: string;
+    name_ko: string;
+    cities: { id: number; name_ko: string }[];
+  }[];
 }) {
+  const [countryCode, setCountryCode] = useState("");
+  const cities =
+    countries.find((country) => country.code === countryCode)?.cities ?? [];
   const [state, formAction, pending] = useActionState(createTrip, {
     error: null,
   });
@@ -24,11 +31,12 @@ export default function TripForm({
       className="flex flex-col gap-3"
     >
       <label className="flex flex-col gap-1">
-        목적지
+        나라
         <select
           name="country_code"
           required
-          defaultValue=""
+          value={countryCode}
+          onChange={(event) => setCountryCode(event.target.value)}
           className="rounded border p-2"
         >
           <option value="" disabled>
@@ -37,6 +45,27 @@ export default function TripForm({
           {countries.map((country) => (
             <option key={country.code} value={country.code}>
               {country.name_ko}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        지역
+        {/* 나라를 바꾸면 고른 지역을 비운다. 지역이 하나뿐이면 미리 고른다. */}
+        <select
+          key={countryCode}
+          name="city_id"
+          required
+          disabled={cities.length === 0}
+          defaultValue={cities.length === 1 ? cities[0].id : ""}
+          className="rounded border p-2 disabled:opacity-50"
+        >
+          <option value="" disabled>
+            {countryCode ? "지역을 고르세요" : "나라를 먼저 고르세요"}
+          </option>
+          {cities.map((city) => (
+            <option key={city.id} value={city.id}>
+              {city.name_ko}
             </option>
           ))}
         </select>

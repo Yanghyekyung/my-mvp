@@ -3,21 +3,34 @@ import { createClient } from "@/lib/supabase/server";
 import { forecastRange, pastWindows, todayInKorea } from "@/lib/trip";
 import { fetchForecast, fetchPastAverage } from "@/lib/weather";
 
+// 고른 지역의 이름과 좌표. 지역이 없는 체크리스트는 나라의 대표 도시를 쓴다.
+async function findPlace(countryCode: string, cityId: number | null) {
+  const supabase = await createClient();
+  const { data, error } = cityId
+    ? await supabase
+        .from("cities")
+        .select("city_name:name_ko, lat, lon")
+        .eq("id", cityId)
+        .maybeSingle()
+    : await supabase
+        .from("countries")
+        .select("city_name, lat, lon")
+        .eq("code", countryCode)
+        .maybeSingle();
+  return error ? null : data;
+}
+
 // 화면에 보여 줄 상태를 만든다: 정상 / 도시 미등록 / 실패
 async function loadWeather(
   countryCode: string,
+  cityId: number | null,
   departOn: string,
   returnOn: string,
 ) {
-  const supabase = await createClient();
-  const { data: country, error } = await supabase
-    .from("countries")
-    .select("city_name, lat, lon")
-    .eq("code", countryCode)
-    .maybeSingle();
-  if (error || !country) return { status: "failed" as const };
+  const place = await findPlace(countryCode, cityId);
+  if (!place) return { status: "failed" as const };
 
-  const { city_name: city, lat, lon } = country;
+  const { city_name: city, lat, lon } = place;
   if (!city || lat === null || lon === null)
     return { status: "no-city" as const };
 
@@ -44,14 +57,16 @@ async function loadWeather(
 
 export default async function Weather({
   countryCode,
+  cityId,
   departOn,
   returnOn,
 }: {
   countryCode: string;
+  cityId: number | null;
   departOn: string;
   returnOn: string;
 }) {
-  const weather = await loadWeather(countryCode, departOn, returnOn);
+  const weather = await loadWeather(countryCode, cityId, departOn, returnOn);
   const failed = (
     <p role="alert" className="text-red-600">
       날씨를 불러오지 못했습니다
