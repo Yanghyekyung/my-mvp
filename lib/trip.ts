@@ -43,3 +43,41 @@ export function isStale(checkedAt: string, maxDays: number, now = new Date()) {
   const checked = todayInKorea(new Date(checkedAt));
   return stayDays(checked, todayInKorea(now)) - 1 > maxDays;
 }
+
+const DAY_MS = 86_400_000;
+
+// 여행과 같은 날짜 구간 중 이미 지나간 가장 최근 count개 해의 구간.
+// 과거 기록은 며칠 늦게 올라오므로 최근 7일은 쓰지 않는다.
+export function pastWindows(
+  departOn: string,
+  returnOn: string,
+  today: string,
+  count = 5,
+) {
+  const days = Math.min(stayDays(departOn, returnOn), 366);
+  const [, month, day] = departOn.split("-").map(Number);
+  const cutoff = Date.parse(today) - 7 * DAY_MS;
+  const toDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+  const windows: { start: string; end: string }[] = [];
+  for (let year = Number(today.slice(0, 4)); windows.length < count; year--) {
+    const start = Date.UTC(year, month - 1, day);
+    const end = start + (days - 1) * DAY_MS;
+    if (end <= cutoff)
+      windows.push({ start: toDate(start), end: toDate(end) });
+  }
+  return windows;
+}
+
+// 예보는 오늘을 포함해 16일치까지 있다 (Open-Meteo).
+export const FORECAST_DAYS = 16;
+
+// 여행 날짜 중 예보 범위에 드는 구간. 겹치지 않으면 null.
+export function forecastRange(departOn: string, returnOn: string, today: string) {
+  const last = new Date(Date.parse(today) + (FORECAST_DAYS - 1) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  const from = departOn > today ? departOn : today;
+  const to = returnOn < last ? returnOn : last;
+  return from <= to ? { from, to } : null;
+}

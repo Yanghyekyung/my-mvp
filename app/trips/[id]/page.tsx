@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
 import RiskAlerts from "./RiskAlerts";
+import Weather from "./Weather";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -56,6 +57,13 @@ async function Trip({ id }: { id: string }) {
       </p>
       <Suspense fallback={<p>위험지역 불러오는 중…</p>}>
         <RiskAlerts countryCode={trip.country_code} />
+      </Suspense>
+      <Suspense fallback={<p>날씨 불러오는 중…</p>}>
+        <Weather
+          countryCode={trip.country_code}
+          departOn={trip.depart_on}
+          returnOn={trip.return_on}
+        />
       </Suspense>
       <h2 className="font-bold">기본 준비물</h2>
       <ul className="list-disc pl-5">
