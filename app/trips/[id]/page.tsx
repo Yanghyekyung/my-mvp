@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
+import CountryItems from "./CountryItems";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
 import Weather from "./Weather";
@@ -89,6 +90,9 @@ async function Trip({ id }: { id: string }) {
           <li key={item.key}>{item.label}</li>
         ))}
       </ul>
+      <Suspense fallback={<p>나라별 준비물 불러오는 중…</p>}>
+        <CountryItems countryCode={trip.country_code} />
+      </Suspense>
     </>
   );
 }
