@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -9,6 +10,9 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-col gap-4 p-6">
       <h1 className="text-xl font-bold">여행 전 체크리스트</h1>
+      <Link href="/trips" className="underline">
+        내 체크리스트 보기
+      </Link>
       <Suspense fallback={<p>불러오는 중…</p>}>
         <Account />
       </Suspense>
