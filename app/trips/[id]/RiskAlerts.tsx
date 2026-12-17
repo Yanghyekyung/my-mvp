@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { fetchAlerts, MOFA_ALERT_PAGE, saveAlerts } from "@/lib/riskAlerts";
 import { REVIEWED_ON, splitByRegion } from "@/lib/riskRegions";
 import { createClient } from "@/lib/supabase/server";
+import { ItemCheck } from "./Checks";
 import SourceNote from "./SourceNote";
 
 // 위험지역 정보는 7일이 지나면 오래된 것으로 본다 (decisions.md D8).
@@ -93,7 +94,9 @@ export default async function RiskAlerts({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-bold">위험지역</h2>
+      <h2 className="font-bold">
+        <ItemCheck itemKey="risk">위험지역</ItemCheck>
+      </h2>
       {!result ? (
         // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
         <p role="alert" className="text-red-600">

@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
+import { ItemCheck } from "./Checks";
 import SourceNote from "./SourceNote";
 
 // 위험지역이 아닌 정보는 30일이 지나면 오래된 것으로 본다 (decisions.md D8).
@@ -48,7 +49,9 @@ export default async function CountryItems({
 
           return (
             <div key={kind} className="flex flex-col gap-1">
-              <h3 className="text-sm font-bold text-gray-600">{title}</h3>
+              <h3 className="text-sm font-bold text-gray-600">
+                <ItemCheck itemKey={kind}>{title}</ItemCheck>
+              </h3>
               {found.length === 0 ? (
                 <p>공식 안내를 확인하지 못했습니다</p>
               ) : (

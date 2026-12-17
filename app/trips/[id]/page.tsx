@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
 import ArrivalCard from "./ArrivalCard";
+import { CheckCount, Checks, ItemCheck } from "./Checks";
 import CountryItems from "./CountryItems";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
@@ -52,8 +53,18 @@ async function Trip({ id }: { id: string }) {
   if (error) throw new Error("체크리스트를 불러오지 못했습니다.");
   if (!trip) return <Missing />;
 
+  const { data: checks, error: checkError } = await supabase
+    .from("checks")
+    .select("item_key")
+    .eq("trip_id", id);
+
   return (
-    <>
+    // key: 다른 체크리스트로 옮기면 체크 상태를 새로 시작한다.
+    <Checks
+      key={id}
+      tripId={id}
+      initial={checkError ? null : checks.map((c) => c.item_key as string)}
+    >
       <h1 className="text-xl font-bold">
         {trip.countries.name_ko}
         {trip.cities && ` · ${trip.cities.name_ko}`}
@@ -65,6 +76,7 @@ async function Trip({ id }: { id: string }) {
       <p className="text-sm text-gray-600">
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
+      <CheckCount />
       <Suspense fallback={<p>입국 정보 불러오는 중…</p>}>
         <Entry
           countryCode={trip.country_code}
@@ -89,15 +101,17 @@ async function Trip({ id }: { id: string }) {
         />
       </Suspense>
       <h2 className="font-bold">기본 준비물</h2>
-      <ul className="list-disc pl-5">
+      <ul className="flex flex-col gap-1">
         {PACKING_ITEMS.map((item) => (
-          <li key={item.key}>{item.label}</li>
+          <li key={item.key}>
+            <ItemCheck itemKey={item.key}>{item.label}</ItemCheck>
+          </li>
         ))}
       </ul>
       <Suspense fallback={<p>나라별 준비물 불러오는 중…</p>}>
         <CountryItems countryCode={trip.country_code} />
       </Suspense>
-    </>
+    </Checks>
   );
 }
 

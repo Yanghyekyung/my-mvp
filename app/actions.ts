@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { checkDates, todayInKorea } from "@/lib/trip";
+import { checkDates, ITEM_KEYS, todayInKorea } from "@/lib/trip";
 
 export type TripFormState = { error: string | null };
 
@@ -57,6 +57,32 @@ export async function createTrip(
   if (error) return { error: SAVE_FAILED };
 
   redirect(`/trips/${trip.id}`);
+}
+
+// 체크하면 행을 넣고, 해제하면 지운다. 실패하면 화면이 원래대로 되돌린다.
+export async function setCheck(
+  tripId: string,
+  itemKey: string,
+  checked: boolean,
+): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims || !ITEM_KEYS.includes(itemKey)) return { ok: false };
+
+  // 남의 체크리스트는 RLS가 막는다.
+  const { error } = checked
+    ? await supabase
+        .from("checks")
+        .upsert(
+          { trip_id: tripId, item_key: itemKey },
+          { onConflict: "trip_id,item_key", ignoreDuplicates: true },
+        )
+    : await supabase
+        .from("checks")
+        .delete()
+        .eq("trip_id", tripId)
+        .eq("item_key", itemKey);
+  return { ok: !error };
 }
 
 export async function signOut() {

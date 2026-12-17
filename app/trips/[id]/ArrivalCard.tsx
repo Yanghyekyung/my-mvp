@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
+import { ItemCheck } from "./Checks";
 import SourceNote from "./SourceNote";
 
 // 위험지역이 아닌 정보는 30일이 지나면 오래된 것으로 본다 (decisions.md D8).
@@ -30,7 +31,9 @@ export default async function ArrivalCard({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-bold">입국신고서</h2>
+      <h2 className="font-bold">
+        <ItemCheck itemKey="arrival_card">입국신고서</ItemCheck>
+      </h2>
       {error ? (
         // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
         <p role="alert" className="text-red-600">

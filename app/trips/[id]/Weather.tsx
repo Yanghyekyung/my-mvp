@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { forecastRange, pastWindows, todayInKorea } from "@/lib/trip";
 import { fetchForecast, fetchPastAverage } from "@/lib/weather";
+import { ItemCheck } from "./Checks";
 
 // 고른 지역의 이름과 좌표. 지역이 없는 체크리스트는 나라의 대표 도시를 쓴다.
 async function findPlace(countryCode: string, cityId: number | null) {
@@ -75,7 +76,9 @@ export default async function Weather({
 
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="font-bold">날씨</h2>
+      <h2 className="font-bold">
+        <ItemCheck itemKey="weather">날씨</ItemCheck>
+      </h2>
       {weather.status === "failed" ? (
         failed
       ) : weather.status === "no-city" ? (

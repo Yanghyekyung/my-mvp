@@ -10,6 +10,19 @@ export const PACKING_ITEMS = [
   { key: "roaming", label: "데이터 로밍 또는 eSIM" },
 ] as const;
 
+// 체크할 수 있는 항목 15개 (docs/slices.md "체크리스트 항목 이름").
+// 바꾸면 checks 표의 item_key 제약도 함께 바꾼다.
+export const ITEM_KEYS: readonly string[] = [
+  "risk",
+  "weather",
+  "entry",
+  "arrival_card",
+  "plug",
+  "restriction_medicine",
+  "restriction_food",
+  ...PACKING_ITEMS.map((item) => item.key),
+];
+
 // "오늘"은 한국 날짜다. 결과는 YYYY-MM-DD.
 export function todayInKorea(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(
