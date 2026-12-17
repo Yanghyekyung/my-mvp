@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { ITEM_KEYS } from "@/lib/trip";
+import DeleteTrip from "./DeleteTrip";
 import Refresh from "./Refresh";
 
 export default function TripsPage() {
@@ -56,25 +57,34 @@ async function Trips() {
 
   return (
     <ul className="flex flex-col gap-2">
-      {trips.map((trip) => (
-        <li key={trip.id}>
-          <Link
-            href={`/trips/${trip.id}`}
-            className="flex flex-col rounded border p-3"
-          >
-            <span className="font-bold">
-              {trip.countries.name_ko}
-              {trip.cities && ` · ${trip.cities.name_ko}`}
-            </span>
-            <span className="text-sm">출발일 {trip.depart_on}</span>
-            <span className="text-sm">
-              {ITEM_KEYS.length}개 중{" "}
-              {trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key)).length}
-              개 확인
-            </span>
-          </Link>
-        </li>
-      ))}
+      {trips.map((trip) => {
+        const place = trip.cities
+          ? `${trip.countries.name_ko} · ${trip.cities.name_ko}`
+          : trip.countries.name_ko;
+        return (
+          <li key={trip.id} className="flex gap-2">
+            <Link
+              href={`/trips/${trip.id}`}
+              className="flex flex-1 flex-col rounded border p-3"
+            >
+              <span className="font-bold">{place}</span>
+              <span className="text-sm">출발일 {trip.depart_on}</span>
+              <span className="text-sm">
+                {ITEM_KEYS.length}개 중{" "}
+                {
+                  trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key))
+                    .length
+                }
+                개 확인
+              </span>
+            </Link>
+            <DeleteTrip
+              tripId={trip.id}
+              name={`${place} (${trip.depart_on} 출발)`}
+            />
+          </li>
+        );
+      })}
     </ul>
   );
 }

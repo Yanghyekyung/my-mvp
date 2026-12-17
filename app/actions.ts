@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { checkDates, ITEM_KEYS, todayInKorea } from "@/lib/trip";
@@ -83,6 +84,25 @@ export async function setCheck(
         .eq("trip_id", tripId)
         .eq("item_key", itemKey);
   return { ok: !error };
+}
+
+// 체크 기록은 DB가 함께 지운다. 남의 체크리스트는 RLS가 막는다.
+export async function deleteTrip(tripId: string): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { ok: false };
+
+  const { data, error } = await supabase
+    .from("trips")
+    .delete()
+    .eq("id", tripId)
+    .select("id");
+  if (error) return { ok: false };
+
+  // 목록을 다시 그리고, 방문했던 화면도 다시 읽게 한다.
+  revalidatePath("/trips");
+  // 지워진 줄이 없으면 실패로 알린다.
+  return { ok: data.length > 0 };
 }
 
 export async function signOut() {
