@@ -37,6 +37,10 @@ export function Checks({
   return <Context value={{ tripId, checked, set }}>{children}</Context>;
 }
 
+export function useTripId() {
+  return useContext(Context)!.tripId;
+}
+
 export function CheckCount() {
   const { checked } = useContext(Context)!;
   if (!checked)

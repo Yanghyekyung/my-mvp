@@ -79,6 +79,7 @@ function AlertList({ alerts }: { alerts: (Alert & { note?: string })[] }) {
             }
             checkedAt={alert.fetched_at}
             maxAgeDays={MAX_AGE_DAYS}
+            logAs="risk"
           />
         </li>
       ))}
@@ -137,6 +138,7 @@ export default async function RiskAlerts({
                     sourceUrl={MOFA_ALERT_PAGE}
                     checkedAt={result.alerts[0].fetched_at}
                     maxAgeDays={MAX_AGE_DAYS}
+                    logAs="risk"
                   />
                 </>
               )}
@@ -171,6 +173,7 @@ export default async function RiskAlerts({
                 sourceUrl={MOFA_ALERT_PAGE}
                 checkedAt={result.checkedAt}
                 maxAgeDays={MAX_AGE_DAYS}
+                logAs="risk"
               />
             </>
           ) : (

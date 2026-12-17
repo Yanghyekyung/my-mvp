@@ -100,6 +100,14 @@ export async function logReopen(tripId: string) {
   if (auth?.claims) await logEvent(supabase, tripId, "reopen");
 }
 
+export async function logSourceClick(tripId: string, itemKey: string) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  // 출처를 기록하는 항목은 이 셋뿐이다 (slices.md S9).
+  if (auth?.claims && ["risk", "entry", "arrival_card"].includes(itemKey))
+    await logEvent(supabase, tripId, "source_click", itemKey);
+}
+
 // 체크 기록은 DB가 함께 지운다. 남의 체크리스트는 RLS가 막는다.
 export async function deleteTrip(tripId: string): Promise<{ ok: boolean }> {
   const supabase = await createClient();

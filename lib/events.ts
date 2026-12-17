@@ -5,7 +5,7 @@ import type { createClient } from "@/lib/supabase/server";
 export async function logEvent(
   supabase: Awaited<ReturnType<typeof createClient>>,
   tripId: string,
-  type: "create" | "check" | "uncheck" | "reopen",
+  type: "create" | "check" | "uncheck" | "reopen" | "source_click",
   itemKey?: string,
 ) {
   const { error } = await supabase

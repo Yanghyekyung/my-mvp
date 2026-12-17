@@ -70,6 +70,7 @@ export default async function ArrivalCard({
                 sourceUrl={row.source_url}
                 checkedAt={row.checked_on}
                 maxAgeDays={MAX_AGE_DAYS}
+                logAs="arrival_card"
                 unclear={unclear}
               />
             </li>

@@ -80,6 +80,7 @@ export default async function Entry({
                   sourceUrl={row.source_url}
                   checkedAt={row.checked_on}
                   maxAgeDays={MAX_AGE_DAYS}
+                  logAs="entry"
                   unclear={!judged.confirmed}
                 />
               </li>
