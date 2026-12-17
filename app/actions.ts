@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { logEvent } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 import { checkDates, ITEM_KEYS, todayInKorea } from "@/lib/trip";
 
@@ -57,6 +59,9 @@ export async function createTrip(
     .single();
   if (error) return { error: SAVE_FAILED };
 
+  await logEvent(supabase, trip.id, "create");
+  // 바로 이어지는 첫 화면은 "다시 열기"로 세지 않는다 (LogReopen.tsx).
+  (await cookies()).set("new_trip", trip.id, { maxAge: 60, path: "/" });
   redirect(`/trips/${trip.id}`);
 }
 
@@ -83,7 +88,16 @@ export async function setCheck(
         .delete()
         .eq("trip_id", tripId)
         .eq("item_key", itemKey);
-  return { ok: !error };
+  if (error) return { ok: false };
+  await logEvent(supabase, tripId, checked ? "check" : "uncheck", itemKey);
+  return { ok: true };
+}
+
+export async function logReopen(tripId: string) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  // 남의 체크리스트는 RLS가 막는다.
+  if (auth?.claims) await logEvent(supabase, tripId, "reopen");
 }
 
 // 체크 기록은 DB가 함께 지운다. 남의 체크리스트는 RLS가 막는다.

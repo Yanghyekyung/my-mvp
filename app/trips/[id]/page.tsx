@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
 import ArrivalCard from "./ArrivalCard";
 import { CheckCount, Checks, ItemCheck } from "./Checks";
+import LogReopen from "./LogReopen";
 import CountryItems from "./CountryItems";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
@@ -77,6 +78,7 @@ async function Trip({ id }: { id: string }) {
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
       <CheckCount />
+      <LogReopen tripId={id} />
       <Suspense fallback={<p>입국 정보 불러오는 중…</p>}>
         <Entry
           countryCode={trip.country_code}
