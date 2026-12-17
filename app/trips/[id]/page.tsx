@@ -120,6 +120,10 @@ async function Trip({ id }: { id: string }) {
       <Suspense fallback={<p>나라별 준비물 불러오는 중…</p>}>
         <CountryItems countryCode={trip.country_code} />
       </Suspense>
+      {/* 체크는 누를 때 이미 저장된다. 이 버튼은 목록으로 가기만 한다. */}
+      <Link href="/trips" className="rounded border px-4 py-2 text-center">
+        확인
+      </Link>
     </Checks>
   );
 }
