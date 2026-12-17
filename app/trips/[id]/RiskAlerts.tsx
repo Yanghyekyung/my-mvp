@@ -1,5 +1,11 @@
 import { io } from "next/cache";
-import { fetchAlerts, MOFA_ALERT_PAGE, saveAlerts } from "@/lib/riskAlerts";
+import Link from "next/link";
+import {
+  fetchAlerts,
+  isMapFile,
+  MOFA_ALERT_PAGE,
+  saveAlerts,
+} from "@/lib/riskAlerts";
 import { REVIEWED_ON, splitByRegion } from "@/lib/riskRegions";
 import { createClient } from "@/lib/supabase/server";
 import { ItemCheck } from "./Checks";
@@ -68,7 +74,9 @@ function AlertList({ alerts }: { alerts: (Alert & { note?: string })[] }) {
           </p>
           {alert.note && <p className="text-sm text-amber-700">{alert.note}</p>}
           <SourceNote
-            sourceUrl={alert.source_url}
+            sourceUrl={
+              isMapFile(alert.source_url) ? MOFA_ALERT_PAGE : alert.source_url
+            }
             checkedAt={alert.fetched_at}
             maxAgeDays={MAX_AGE_DAYS}
           />
@@ -81,9 +89,11 @@ function AlertList({ alerts }: { alerts: (Alert & { note?: string })[] }) {
 export default async function RiskAlerts({
   countryCode,
   city,
+  tripId,
 }: {
   countryCode: string;
   city: string | null;
+  tripId: string;
 }) {
   const result = await loadAlerts(countryCode);
   // 지역이 없는 예전 체크리스트와 경보 0건은 나누지 않는다.
@@ -91,6 +101,8 @@ export default async function RiskAlerts({
     result && city && result.alerts.length > 0
       ? splitByRegion(countryCode, city, result.alerts)
       : null;
+  // 지도는 나라마다 하나라서 링크를 한 번만 보여 준다.
+  const hasMap = result?.alerts.some((a) => isMapFile(a.source_url));
 
   return (
     <section className="flex flex-col gap-2">
@@ -163,6 +175,19 @@ export default async function RiskAlerts({
             </>
           ) : (
             <p>아직 확인하지 못했습니다 · 기준이 불명확함</p>
+          )}
+
+          {hasMap && (
+            <p className="text-sm text-gray-600">
+              {/* 새 탭으로 열어, 돌아올 때 "다시 열기"로 세지 않게 한다. */}
+              <Link
+                href={`/trips/${tripId}/map`}
+                target="_blank"
+                className="underline"
+              >
+                위험지도 보기
+              </Link>
+            </p>
           )}
 
           <p className="text-sm text-gray-600">

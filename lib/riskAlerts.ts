@@ -16,6 +16,11 @@ const LEVELS: Record<string, string> = {
   "4": "4단계 여행금지",
 };
 
+// 외교부 API가 주는 주소는 웹페이지가 아니라 지도 그림을 내려받는 주소다.
+export function isMapFile(url: string) {
+  return url.includes("/files/image/");
+}
+
 export type NewAlert = {
   level: string;
   region_text: string;

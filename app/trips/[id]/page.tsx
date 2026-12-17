@@ -92,6 +92,7 @@ async function Trip({ id }: { id: string }) {
         <RiskAlerts
           countryCode={trip.country_code}
           city={trip.cities?.name_ko ?? null}
+          tripId={id}
         />
       </Suspense>
       <Suspense fallback={<p>날씨 불러오는 중…</p>}>
