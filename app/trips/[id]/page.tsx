@@ -8,6 +8,7 @@ import ArrivalCard from "./ArrivalCard";
 import { CheckCount, Checks, ItemCheck } from "./Checks";
 import LogReopen from "./LogReopen";
 import CountryItems from "./CountryItems";
+import EditDates from "./EditDates";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
 import Weather from "./Weather";
@@ -77,6 +78,11 @@ async function Trip({ id }: { id: string }) {
       <p className="text-sm text-gray-600">
         실제 도착·출국일과 하루 정도 다를 수 있음
       </p>
+      <EditDates
+        tripId={id}
+        departOn={trip.depart_on}
+        returnOn={trip.return_on}
+      />
       <CheckCount />
       <LogReopen tripId={id} />
       <Suspense fallback={<p>입국 정보 불러오는 중…</p>}>

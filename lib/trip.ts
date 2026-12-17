@@ -37,11 +37,19 @@ function isDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-// 문제가 없으면 null, 있으면 화면에 보여 줄 문구
-export function checkDates(departOn: string, returnOn: string, today: string) {
+// 문제가 없으면 null, 있으면 화면에 보여 줄 문구.
+// savedDepartOn은 고칠 때 이미 저장돼 있는 출발일이다. 그대로 두면 지난 날짜도
+// 받아, 여행 중에 귀국일을 늘릴 수 있다.
+export function checkDates(
+  departOn: string,
+  returnOn: string,
+  today: string,
+  savedDepartOn?: string,
+) {
   if (!isDate(departOn) || !isDate(returnOn))
     return "출발일과 귀국일을 입력해 주세요.";
-  if (departOn < today) return "출발일은 오늘 이후로 골라 주세요.";
+  if (departOn < today && departOn !== savedDepartOn)
+    return "출발일은 오늘 이후로 골라 주세요.";
   if (returnOn < departOn) return "귀국일은 출발일과 같거나 그 뒤여야 합니다.";
   return null;
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logEvent } from "@/lib/events";
@@ -63,6 +63,45 @@ export async function createTrip(
   // 바로 이어지는 첫 화면은 "다시 열기"로 세지 않는다 (LogReopen.tsx).
   (await cookies()).set("new_trip", trip.id, { maxAge: 60, path: "/" });
   redirect(`/trips/${trip.id}`);
+}
+
+// 날짜만 고친다. 검사는 만들 때와 같되, 지난 출발일은 그대로 둘 수 있다.
+// 남의 체크리스트는 RLS가 막는다.
+export async function updateDates(
+  tripId: string,
+  departOn: string,
+  returnOn: string,
+): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login");
+
+  // 저장된 출발일은 화면이 보낸 값이 아니라 DB에서 읽는다.
+  const { data: saved, error: readError } = await supabase
+    .from("trips")
+    .select("depart_on")
+    .eq("id", tripId)
+    .maybeSingle();
+  if (readError || !saved) return { error: SAVE_FAILED };
+  const dateError = checkDates(
+    departOn,
+    returnOn,
+    todayInKorea(),
+    saved.depart_on as string,
+  );
+  if (dateError) return { error: dateError };
+
+  const { data, error } = await supabase
+    .from("trips")
+    .update({ depart_on: departOn, return_on: returnOn })
+    .eq("id", tripId)
+    .select("id");
+  // 고쳐진 줄이 없어도 실패다.
+  if (error || data.length === 0) return { error: SAVE_FAILED };
+
+  // 날짜, 체류 일수, 날씨를 다시 그린다.
+  refresh();
+  return { error: null };
 }
 
 // 체크하면 행을 넣고, 해제하면 지운다. 실패하면 화면이 원래대로 되돌린다.
