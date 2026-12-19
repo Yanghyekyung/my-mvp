@@ -17,7 +17,7 @@ export default function NewTripPage() {
         </Link>
         <h1 style={title}>새 체크리스트</h1>
         <p className="text-base">
-          목적지와 날짜를 정하면 위험지역·날씨·입국 절차·준비물이 한 곳에 모입니다.
+          목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
         </p>
       </header>
       <Suspense fallback={<p className="text-base">불러오는 중…</p>}>

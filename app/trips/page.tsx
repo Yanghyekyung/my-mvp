@@ -50,6 +50,7 @@ type Row = {
   countries: { name_ko: string };
   cities: { name_ko: string } | null;
   checks: { item_key: string }[];
+  custom_items: { checked: boolean }[];
 };
 
 async function Trips() {
@@ -62,7 +63,7 @@ async function Trips() {
   const { data: trips, error } = await supabase
     .from("trips")
     .select(
-      "id, depart_on, countries(name_ko), cities(name_ko), checks(item_key)",
+      "id, depart_on, countries(name_ko), cities(name_ko), checks(item_key), custom_items(checked)",
     )
     .order("depart_on")
     .order("created_at")
@@ -91,9 +92,10 @@ async function Trips() {
               id={trip.id}
               place={place}
               departOn={trip.depart_on}
+              total={ITEM_KEYS.length + trip.custom_items.length}
               done={
                 trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key))
-                  .length
+                  .length + trip.custom_items.filter((c) => c.checked).length
               }
             />
             <div className="flex justify-end">

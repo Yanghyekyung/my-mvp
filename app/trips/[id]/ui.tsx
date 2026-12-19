@@ -29,19 +29,19 @@ export function Badge({ children }: { children: React.ReactNode }) {
 type Entry = {
   checkedAt: string;
   maxAgeDays: number;
-  // 공식 출처가 없거나 값이 갈리면 "확인됨"을 붙이지 않는다.
+  // 공식 출처가 없거나 값이 갈리면 "기준이 불명확함"을 붙인다.
   unclear: boolean;
 };
 
 // 기존 SourceNote와 같은 규칙: 하나라도 불명확하면 "기준이 불명확함",
-// 하나라도 오래됐으면 "확인한 지 오래됨", 둘 다 아니면 "확인됨".
+// 하나라도 오래됐으면 "확인한 지 오래됨". 문제가 없으면 아무 배지도 붙이지 않는다
+// ("확인됨" 라벨은 2026-12-19에 뺐다. 이상이 있는 것만 알린다).
 export function badgesFor(entries: Entry[]) {
   const badges: string[] = [];
   const unclear = entries.some((e) => e.unclear);
   const stale = entries.some((e) => isStale(e.checkedAt, e.maxAgeDays));
   if (unclear) badges.push("기준이 불명확함");
   if (stale) badges.push("확인한 지 오래됨");
-  if (!unclear && !stale) badges.push("확인됨");
   return badges;
 }
 
@@ -112,6 +112,18 @@ const rowLine = {
   borderColor: "var(--hairline)",
 } as const;
 
+// 화면 위쪽에 두는 정보 카드 1장 (체크 칸 없는 InfoRow를 담는다)
+export function TopCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="flex flex-col"
+      style={{ ...card, paddingTop: 8, paddingBottom: 8 }}
+    >
+      {children}
+    </div>
+  );
+}
+
 // 불러오는 중 / 못 읽음 같은, 체크 칸이 없는 한 줄
 export function RowText({
   children,
@@ -138,14 +150,18 @@ export function InfoRow({
   name,
   headline,
   headlineAlert = false,
+  nameAddon,
   notice,
   badges = [],
   children,
 }: {
-  itemKey: string;
+  // 없으면 체크 칸 없이 정보만 보여 준다 (위험지역·날씨)
+  itemKey?: string;
   name: string;
   headline?: React.ReactNode;
   headlineAlert?: boolean;
+  // 이름 오른쪽에 붙는 작은 버튼 (예: 인포 아이콘)
+  nameAddon?: React.ReactNode;
   // 접혀 있어도 보여야 하는 경고 (예: 체류 일수 초과)
   notice?: React.ReactNode;
   badges?: string[];
@@ -153,10 +169,15 @@ export function InfoRow({
 }) {
   const summary = (
     <>
-      <ItemCheckBox itemKey={itemKey} label={name} className="-m-3" />
+      {itemKey && (
+        <ItemCheckBox itemKey={itemKey} label={name} className="-m-3" />
+      )}
       <div className="flex flex-1 flex-col" style={{ gap: 8 }}>
-        <span className="text-base" style={bold}>
-          {name}
+        <span className="flex items-center" style={{ gap: 8 }}>
+          <span className="text-base" style={bold}>
+            {name}
+          </span>
+          {nameAddon}
         </span>
         {notice && (
           <span role="alert" className="text-base" style={{ ...bold, ...errorText }}>
@@ -210,7 +231,7 @@ export function InfoRow({
       {/* 펼친 내용: 체크 칸(24px) + 간격(8px)만큼 들여 글자 줄에 맞춘다 */}
       <div
         className="flex flex-col"
-        style={{ gap: 8, padding: "0 0 var(--gap) 32px" }}
+        style={{ gap: 8, padding: `0 0 var(--gap) ${itemKey ? 32 : 0}px` }}
       >
         {children}
       </div>
@@ -218,21 +239,26 @@ export function InfoRow({
   );
 }
 
-// 기본 준비물: 체크 칸 + 이름만
+// 기본 준비물: 체크 칸 + 이름. 덧붙일 말이 있으면 이름 아래에 서브텍스트로 보여 준다.
 export function PackingRow({
   itemKey,
   label,
+  children,
 }: {
   itemKey: string;
   label: string;
+  children?: React.ReactNode;
 }) {
   return (
     <div
-      className="flex items-center not-first:border-t"
-      style={{ ...rowLine, gap: 8, padding: "8px 0" }}
+      className={`flex not-first:border-t ${children ? "items-start" : "items-center"}`}
+      style={{ ...rowLine, gap: 8, padding: children ? "var(--gap) 0" : "8px 0" }}
     >
       <ItemCheckBox itemKey={itemKey} label={label} className="-m-3" />
-      <span className="text-base">{label}</span>
+      <div className="flex flex-1 flex-col" style={{ gap: 8 }}>
+        <span className="text-base">{label}</span>
+        {children}
+      </div>
     </div>
   );
 }

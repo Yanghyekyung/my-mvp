@@ -34,6 +34,7 @@ type Row = {
   countries: { name_ko: string };
   cities: { name_ko: string } | null;
   checks: { item_key: string }[];
+  custom_items: { checked: boolean }[];
 };
 
 const RECENT = 3;
@@ -50,7 +51,7 @@ async function Account() {
   const { data: trips, error: tripsError } = await supabase
     .from("trips")
     .select(
-      "id, depart_on, countries(name_ko), cities(name_ko), checks(item_key)",
+      "id, depart_on, countries(name_ko), cities(name_ko), checks(item_key), custom_items(checked)",
     )
     .order("depart_on")
     .order("created_at")
@@ -85,8 +86,10 @@ async function Account() {
                   : trip.countries.name_ko
               }
               departOn={trip.depart_on}
+              total={ITEM_KEYS.length + trip.custom_items.length}
               done={
-                trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key)).length
+                trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key))
+                  .length + trip.custom_items.filter((c) => c.checked).length
               }
             />
           ))
@@ -98,7 +101,7 @@ async function Account() {
         ) : (
           <p className="text-base">
             아직 만든 체크리스트가 없어요. 첫 체크리스트를 만들어 보세요. 목적지와
-            날짜를 정하면 위험지역·날씨·입국 절차·준비물이 한 곳에 모입니다.
+            날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
           </p>
         )}
       </section>

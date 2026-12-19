@@ -5,7 +5,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logEvent } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
-import { checkDates, ITEM_KEYS, todayInKorea } from "@/lib/trip";
+import {
+  checkCustomLabel,
+  checkDates,
+  ITEM_KEYS,
+  MAX_CUSTOM_ITEMS,
+  todayInKorea,
+} from "@/lib/trip";
 
 export type TripFormState = { error: string | null };
 
@@ -130,6 +136,88 @@ export async function setCheck(
   if (error) return { ok: false };
   await logEvent(supabase, tripId, checked ? "check" : "uncheck", itemKey);
   return { ok: true };
+}
+
+export type CustomItem = { id: string; label: string; checked: boolean };
+
+// 내가 직접 추가하는 항목. 남의 체크리스트는 RLS가 막는다.
+export async function addCustomItem(
+  tripId: string,
+  rawLabel: string,
+): Promise<{ item: CustomItem } | { error: string }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { error: SAVE_FAILED };
+
+  const label = rawLabel.trim();
+  const labelError = checkCustomLabel(label);
+  if (labelError) return { error: labelError };
+
+  const { count, error: countError } = await supabase
+    .from("custom_items")
+    .select("id", { count: "exact", head: true })
+    .eq("trip_id", tripId);
+  if (countError || count === null) return { error: SAVE_FAILED };
+  if (count >= MAX_CUSTOM_ITEMS)
+    return { error: `직접 추가는 ${MAX_CUSTOM_ITEMS}개까지 할 수 있습니다.` };
+
+  const { data, error } = await supabase
+    .from("custom_items")
+    .insert({ trip_id: tripId, label })
+    .select("id, label, checked")
+    .single<CustomItem>();
+  if (error || !data) return { error: SAVE_FAILED };
+  return { item: data };
+}
+
+export async function setCustomChecked(
+  id: string,
+  checked: boolean,
+): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { ok: false };
+  const { data, error } = await supabase
+    .from("custom_items")
+    .update({ checked })
+    .eq("id", id)
+    .select("id");
+  // 바뀐 줄이 없어도 실패다.
+  return { ok: !error && data.length > 0 };
+}
+
+export async function renameCustomItem(
+  id: string,
+  rawLabel: string,
+): Promise<{ label: string } | { error: string }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { error: SAVE_FAILED };
+
+  const label = rawLabel.trim();
+  const labelError = checkCustomLabel(label);
+  if (labelError) return { error: labelError };
+
+  const { data, error } = await supabase
+    .from("custom_items")
+    .update({ label })
+    .eq("id", id)
+    .select("label");
+  // 바뀐 줄이 없어도 실패다.
+  if (error || data.length === 0) return { error: SAVE_FAILED };
+  return { label: data[0].label };
+}
+
+export async function deleteCustomItem(id: string): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { ok: false };
+  const { data, error } = await supabase
+    .from("custom_items")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  return { ok: !error && data.length > 0 };
 }
 
 export async function logReopen(tripId: string) {

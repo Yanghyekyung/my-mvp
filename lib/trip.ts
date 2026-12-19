@@ -1,26 +1,31 @@
-// 어느 나라를 가도 같은 고정 준비물 8개 (docs/03_domain-story.md)
+// 어느 나라를 가도 같은 고정 준비물 (docs/03_domain-story.md). 2026-12-19에 항공권·숙소 예약 확인서·
+// 여행자 보험 증서를 뺐다(flight_ticket·hotel_booking·insurance는 DB 제약에만 남아 있고 세지 않는다).
+// 여권(passport)은 나라마다 남아야 하는 유효기간이 달라, 2026-12-19에 "먼저 확인할 것"의
+// 첫 줄로 옮겼다. 체크 항목 key는 그대로다.
 export const PACKING_ITEMS = [
-  { key: "passport", label: "여권" },
-  { key: "flight_ticket", label: "항공권(e-티켓)" },
-  { key: "hotel_booking", label: "숙소 예약 확인서" },
-  { key: "insurance", label: "여행자 보험 증서" },
   { key: "card", label: "해외 결제되는 카드" },
   { key: "cash", label: "현금" },
   { key: "charger", label: "휴대폰 충전기·보조배터리" },
   { key: "roaming", label: "데이터 로밍 또는 eSIM" },
+  // 2026-12-19 추가 (docs/slices.md S18)
+  { key: "first_aid", label: "상비약" },
+  { key: "toiletries", label: "세면도구·화장품" },
+  { key: "clothes", label: "옷·신발" },
 ] as const;
 
-// 체크할 수 있는 항목 15개 (docs/slices.md "체크리스트 항목 이름").
-// 바꾸면 checks 표의 item_key 제약도 함께 바꾼다.
+// 체크할 수 있는 항목 14개 (docs/slices.md "체크리스트 항목 이름").
+// 바꾸면 checks 표의 item_key 제약도 함께 바꾼다. (위험지역 risk·날씨 weather는 2026-12-19에
+// 체크하지 않는 정보가 되어 뺐다. DB 제약에는 남겨 두어 예전 기록을 지우지 않는다.)
 export const ITEM_KEYS: readonly string[] = [
-  "risk",
-  "weather",
+  "passport",
   "entry",
   "arrival_card",
   "plug",
   "restriction_medicine",
   "restriction_food",
   ...PACKING_ITEMS.map((item) => item.key),
+  // 면세점 인도장 위치 (2026-12-19 추가, 인천공항 인도장 위치 안내 · docs/slices.md S16)
+  "duty_free",
 ];
 
 // "오늘"은 한국 날짜다. 결과는 YYYY-MM-DD.
@@ -101,4 +106,16 @@ export function forecastRange(departOn: string, returnOn: string, today: string)
   const from = departOn > today ? departOn : today;
   const to = returnOn < last ? returnOn : last;
   return from <= to ? { from, to } : null;
+}
+
+// 내가 직접 추가하는 항목 (2026-12-19, docs/slices.md S15). 체크리스트마다 따로 저장된다.
+export const MAX_CUSTOM_ITEMS = 20;
+export const CUSTOM_LABEL_MAX = 50;
+
+// 문제가 없으면 null, 있으면 화면에 보여 줄 문구. 앞뒤 공백을 뺀 이름을 받는다.
+export function checkCustomLabel(label: string) {
+  if (label.length === 0) return "항목 이름을 입력해 주세요.";
+  if (label.length > CUSTOM_LABEL_MAX)
+    return `항목 이름은 ${CUSTOM_LABEL_MAX}자 이하로 입력해 주세요.`;
+  return null;
 }

@@ -73,7 +73,6 @@ export default async function Weather({
   if (weather.status === "failed")
     return (
       <InfoRow
-        itemKey="weather"
         name={name}
         headline="날씨를 불러오지 못했습니다"
         headlineAlert
@@ -82,7 +81,6 @@ export default async function Weather({
   if (weather.status === "no-city")
     return (
       <InfoRow
-        itemKey="weather"
         name={name}
         headline="도시 미등록 · 날씨를 볼 도시가 아직 없습니다."
       />
@@ -92,7 +90,6 @@ export default async function Weather({
   // 날씨는 과거 평균이라 "확인됨 / 기준이 불명확함" 판정을 붙이지 않는다 (S5).
   return (
     <InfoRow
-      itemKey="weather"
       name={name}
       // 평균과 예보는 따로 실패할 수 있다. 평균이 없어도 예보는 보여 준다.
       headline={

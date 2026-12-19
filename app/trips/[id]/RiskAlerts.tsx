@@ -9,6 +9,7 @@ import {
 import { REVIEWED_ON, splitByRegion } from "@/lib/riskRegions";
 import { createClient } from "@/lib/supabase/server";
 import { bold, errorText, sub } from "@/app/_ui/tokens";
+import AlertLevelInfo from "./AlertLevelInfo";
 import { badgesFor, InfoRow, SourceLine } from "./ui";
 
 // 위험지역 정보는 7일이 지나면 오래된 것으로 본다 (decisions.md D8).
@@ -73,14 +74,12 @@ function AlertList({ alerts }: { alerts: (Alert & { note?: string })[] }) {
           className="flex flex-col"
           style={{ gap: 8 }}
         >
+          {/* 고른 지역에 해당하는 설명(note)이 있으면 그것만 보여 준다.
+              외교부 원문에는 다른 지역 이름이 함께 적혀 있어서 숨기고, 원문은 출처 링크로 본다. */}
           <p className="text-base">
-            <span style={bold}>{alert.level}</span> · {alert.region_text}
+            <span style={bold}>{alert.level}</span> ·{" "}
+            {alert.note ?? alert.region_text}
           </p>
-          {alert.note && (
-            <p className="text-sm" style={sub}>
-              {alert.note}
-            </p>
-          )}
           <SourceLine
             checkedAt={alert.fetched_at}
             sourceUrl={
@@ -108,14 +107,13 @@ export default async function RiskAlerts({
   tripId: string;
 }) {
   const result = await loadAlerts(countryCode);
-  const name = "위험지역";
+  const name = "여행경보";
   // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
   if (!result)
     return (
       <InfoRow
-        itemKey="risk"
         name={name}
-        headline="위험지역 정보를 불러오지 못했습니다."
+        headline="여행경보 정보를 불러오지 못했습니다."
         headlineAlert
       />
     );
@@ -165,7 +163,12 @@ export default async function RiskAlerts({
       );
 
   return (
-    <InfoRow itemKey="risk" name={name} headline={headline} badges={badges}>
+    <InfoRow
+      name={name}
+      nameAddon={<AlertLevelInfo />}
+      headline={headline}
+      badges={badges}
+    >
       {result.refresh === "updated" && (
         <p className="text-sm" style={sub}>
           외교부에서 새로 가져옴
@@ -189,16 +192,7 @@ export default async function RiskAlerts({
               logAs="risk"
             />
           )}
-          {split.elsewhere.length > 0 && (
-            <details>
-              <summary className="cursor-pointer text-base underline" style={bold}>
-                이 나라의 다른 지역 경보 {split.elsewhere.length}건
-              </summary>
-              <div style={{ marginTop: 8 }}>
-                <AlertList alerts={split.elsewhere} />
-              </div>
-            </details>
-          )}
+          {/* 다른 지역 경보는 보여 주지 않는다 (2026-12-19, decisions.md D4-3). */}
           <p className="text-sm" style={sub}>
             지역 구분은 {REVIEWED_ON}에 외교부 문구를 읽고 이 서비스에서
             정리했습니다. 가는 곳이 도시 밖이면 원문을 확인하세요.

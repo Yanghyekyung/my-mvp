@@ -7,12 +7,16 @@ import { PACKING_ITEMS, stayDays } from "@/lib/trip";
 import ArrivalCard from "./ArrivalCard";
 import { CheckProgress, Checks } from "./Checks";
 import LogReopen from "./LogReopen";
+import Passport from "./Passport";
 import CountryItems from "./CountryItems";
+import CustomItems from "./CustomItems";
+import DutyFree from "./DutyFree";
+import PowerBankNotes from "./PowerBankNotes";
 import EditDates from "./EditDates";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
 import { primaryButton, primaryButtonClass, sub, title } from "@/app/_ui/tokens";
-import { Frame, Group, PackingRow, RowText } from "./ui";
+import { Frame, Group, PackingRow, RowText, TopCard } from "./ui";
 import Weather from "./Weather";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,12 +63,22 @@ async function Trip({ id }: { id: string }) {
     .select("item_key")
     .eq("trip_id", id);
 
+  // 내가 직접 추가한 항목 (S15). 못 읽으면 체크 기록을 못 읽은 것과 같게 다룬다.
+  const { data: custom, error: customError } = await supabase
+    .from("custom_items")
+    .select("id, label, checked")
+    .eq("trip_id", id)
+    .order("created_at")
+    .order("id");
+  const loadFailed = checkError || customError;
+
   return (
     // key: 다른 체크리스트로 옮기면 체크 상태를 새로 시작한다.
     <Checks
       key={id}
       tripId={id}
-      initial={checkError ? null : checks.map((c) => c.item_key as string)}
+      initial={loadFailed ? null : checks.map((c) => c.item_key as string)}
+      initialCustom={custom ?? []}
     >
       <header className="flex flex-col" style={{ gap: 8 }}>
         <Link href="/" className="text-sm underline" style={sub}>
@@ -78,9 +92,6 @@ async function Trip({ id }: { id: string }) {
           {trip.depart_on} ~ {trip.return_on} · 체류{" "}
           {stayDays(trip.depart_on, trip.return_on)}일
         </p>
-        <p className="text-sm" style={sub}>
-          실제 도착·출국일과 하루 정도 다를 수 있음
-        </p>
         <div style={{ marginTop: "var(--gap)" }}>
           <EditDates
             tripId={id}
@@ -90,6 +101,29 @@ async function Trip({ id }: { id: string }) {
         </div>
       </header>
       <LogReopen tripId={id} />
+
+      {/* 위험지역·날씨는 체크하는 항목이 아니라 먼저 읽는 정보라, 체크리스트 위에 둔다 */}
+      <div className="flex flex-col" style={{ gap: "var(--gap)" }}>
+        <TopCard>
+          <Suspense fallback={<RowText>여행경보 불러오는 중…</RowText>}>
+            <RiskAlerts
+              countryCode={trip.country_code}
+              city={trip.cities?.name_ko ?? null}
+              tripId={id}
+            />
+          </Suspense>
+        </TopCard>
+        <TopCard>
+          <Suspense fallback={<RowText>날씨 불러오는 중…</RowText>}>
+            <Weather
+              countryCode={trip.country_code}
+              cityId={trip.city_id}
+              departOn={trip.depart_on}
+              returnOn={trip.return_on}
+            />
+          </Suspense>
+        </TopCard>
+      </div>
 
       {/* 스크롤해도 위에 붙어 있어, 어디를 보고 있든 남은 개수가 보인다 */}
       <div
@@ -109,20 +143,8 @@ async function Trip({ id }: { id: string }) {
       </div>
 
       <Group name="먼저 확인할 것">
-        <Suspense fallback={<RowText>위험지역 불러오는 중…</RowText>}>
-          <RiskAlerts
-            countryCode={trip.country_code}
-            city={trip.cities?.name_ko ?? null}
-            tripId={id}
-          />
-        </Suspense>
-        <Suspense fallback={<RowText>날씨 불러오는 중…</RowText>}>
-          <Weather
-            countryCode={trip.country_code}
-            cityId={trip.city_id}
-            departOn={trip.depart_on}
-            returnOn={trip.return_on}
-          />
+        <Suspense fallback={<RowText>여권 정보 불러오는 중…</RowText>}>
+          <Passport countryCode={trip.country_code} />
         </Suspense>
         <Suspense fallback={<RowText>입국 정보 불러오는 중…</RowText>}>
           <Entry
@@ -133,6 +155,7 @@ async function Trip({ id }: { id: string }) {
         <Suspense fallback={<RowText>신고서 정보 불러오는 중…</RowText>}>
           <ArrivalCard countryCode={trip.country_code} />
         </Suspense>
+        <DutyFree />
       </Group>
 
       <Group name="나라별 준비물">
@@ -141,11 +164,14 @@ async function Trip({ id }: { id: string }) {
         </Suspense>
       </Group>
 
-      <Group name="기본 준비물">
+      {/* 제목 오른쪽 "추가" 버튼으로 내가 직접 항목을 더하고, 고정 준비물 줄 아래에 이어진다 */}
+      <CustomItems name="기본 준비물">
         {PACKING_ITEMS.map((item) => (
-          <PackingRow key={item.key} itemKey={item.key} label={item.label} />
+          <PackingRow key={item.key} itemKey={item.key} label={item.label}>
+            {item.key === "charger" && <PowerBankNotes />}
+          </PackingRow>
         ))}
-      </Group>
+      </CustomItems>
 
       {/* 체크는 누를 때 이미 저장된다. 이 버튼은 목록으로 가기만 한다. */}
       <Link
