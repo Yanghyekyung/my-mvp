@@ -41,7 +41,8 @@ export default function AlertLevelInfo() {
         type="button"
         aria-label="여행경보 단계 설명"
         className="inline-flex items-center justify-center"
-        style={{ color: "var(--muted)", margin: -8, padding: 8 }}
+        // 아이콘은 20px, 누르는 영역은 44px (위아래·왼쪽 음수 여백으로 줄 모양은 그대로)
+        style={{ color: "var(--muted)", margin: -12, padding: 12 }}
         onClick={() => dialog.current?.showModal()}
       >
         <Icon name="info" size={20} />

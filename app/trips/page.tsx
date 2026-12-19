@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { ITEM_KEYS } from "@/lib/trip";
 import { Frame } from "@/app/_ui/Frame";
+import { Loading } from "@/app/_ui/Loading";
 import { ToastProvider } from "@/app/_ui/Toast";
 import {
   errorText,
@@ -36,7 +37,7 @@ export default function TripsPage() {
         >
           새 체크리스트 만들기
         </Link>
-        <Suspense fallback={<p className="text-base">불러오는 중…</p>}>
+        <Suspense fallback={<Loading />}>
           <Trips />
         </Suspense>
       </ToastProvider>
@@ -77,7 +78,13 @@ async function Trips() {
       </p>
     );
   if (!trips.length)
-    return <p className="text-base">만든 체크리스트가 없습니다</p>;
+    // 메인 `/`와 같은 안내 문구 (docs/design.md "목록 화면")
+    return (
+      <p className="text-base">
+        아직 만든 체크리스트가 없어요. 첫 체크리스트를 만들어 보세요. 목적지와
+        날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
+      </p>
+    );
 
   return (
     <ul className="flex flex-col" style={{ gap: "var(--gap)" }}>

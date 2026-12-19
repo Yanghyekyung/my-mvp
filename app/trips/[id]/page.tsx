@@ -16,7 +16,15 @@ import EditDates from "./EditDates";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
 import { primaryButton, primaryButtonClass, sub, title } from "@/app/_ui/tokens";
-import { Frame, Group, PackingRow, RowText, TopCard } from "./ui";
+import { NoticeBody } from "@/app/_ui/Notice";
+import { Loading } from "@/app/_ui/Loading";
+import {
+  Frame,
+  Group,
+  PackingRow,
+  RowLoading,
+  TopCard,
+} from "./ui";
 import Weather from "./Weather";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +32,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function TripPage({ params }: PageProps<"/trips/[id]">) {
   return (
     <Frame>
-      <Suspense fallback={<p className="text-base">불러오는 중…</p>}>
+      <Suspense fallback={<Loading />}>
         {params.then(({ id }) => (
           <Trip id={id} />
         ))}
@@ -105,7 +113,7 @@ async function Trip({ id }: { id: string }) {
       {/* 위험지역·날씨는 체크하는 항목이 아니라 먼저 읽는 정보라, 체크리스트 위에 둔다 */}
       <div className="flex flex-col" style={{ gap: "var(--gap)" }}>
         <TopCard>
-          <Suspense fallback={<RowText>여행경보 불러오는 중…</RowText>}>
+          <Suspense fallback={<RowLoading>여행경보 불러오는 중…</RowLoading>}>
             <RiskAlerts
               countryCode={trip.country_code}
               city={trip.cities?.name_ko ?? null}
@@ -114,7 +122,7 @@ async function Trip({ id }: { id: string }) {
           </Suspense>
         </TopCard>
         <TopCard>
-          <Suspense fallback={<RowText>날씨 불러오는 중…</RowText>}>
+          <Suspense fallback={<RowLoading>날씨 불러오는 중…</RowLoading>}>
             <Weather
               countryCode={trip.country_code}
               cityId={trip.city_id}
@@ -143,23 +151,23 @@ async function Trip({ id }: { id: string }) {
       </div>
 
       <Group name="먼저 확인할 것">
-        <Suspense fallback={<RowText>여권 정보 불러오는 중…</RowText>}>
+        <Suspense fallback={<RowLoading>여권 정보 불러오는 중…</RowLoading>}>
           <Passport countryCode={trip.country_code} />
         </Suspense>
-        <Suspense fallback={<RowText>입국 정보 불러오는 중…</RowText>}>
+        <Suspense fallback={<RowLoading>입국 정보 불러오는 중…</RowLoading>}>
           <Entry
             countryCode={trip.country_code}
             stay={stayDays(trip.depart_on, trip.return_on)}
           />
         </Suspense>
-        <Suspense fallback={<RowText>신고서 정보 불러오는 중…</RowText>}>
+        <Suspense fallback={<RowLoading>신고서 정보 불러오는 중…</RowLoading>}>
           <ArrivalCard countryCode={trip.country_code} />
         </Suspense>
         <DutyFree />
       </Group>
 
       <Group name="나라별 준비물">
-        <Suspense fallback={<RowText>나라별 준비물 불러오는 중…</RowText>}>
+        <Suspense fallback={<RowLoading>나라별 준비물 불러오는 중…</RowLoading>}>
           <CountryItems countryCode={trip.country_code} />
         </Suspense>
       </Group>
@@ -185,6 +193,22 @@ async function Trip({ id }: { id: string }) {
   );
 }
 
+// 없는 주소이거나 남의 체크리스트일 때. 어느 쪽인지는 알려 주지 않는다(RLS).
 function Missing() {
-  return <p className="text-base">없는 체크리스트</p>;
+  return (
+    <NoticeBody
+      heading="없는 체크리스트"
+      action={
+        <Link
+          href="/trips"
+          className={`block text-center ${primaryButtonClass}`}
+          style={primaryButton}
+        >
+          내 체크리스트
+        </Link>
+      }
+    >
+      <p>찾을 수 없는 체크리스트입니다. 내 체크리스트에서 다시 열어 주세요.</p>
+    </NoticeBody>
+  );
 }

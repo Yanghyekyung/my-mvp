@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  disabledButton,
+  errorText,
+  primaryButton,
+  primaryButtonClass,
+} from "@/app/_ui/tokens";
 
 type Status = "idle" | "redirecting" | "failed";
 
@@ -26,20 +32,22 @@ export function LoginButton({ failed }: { failed: boolean }) {
     if (error) setStatus("failed");
   }
 
+  const redirecting = status === "redirecting";
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col" style={{ gap: "var(--gap)" }}>
       {status === "failed" && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-base" style={errorText}>
           로그인하지 못했습니다. 다시 시도해 주세요.
         </p>
       )}
       <button
         type="button"
         onClick={signIn}
-        disabled={status === "redirecting"}
-        className="rounded border px-4 py-2 disabled:opacity-50"
+        disabled={redirecting}
+        className={redirecting ? "" : primaryButtonClass}
+        style={redirecting ? disabledButton : primaryButton}
       >
-        {status === "redirecting" ? "구글로 이동 중…" : "구글로 로그인"}
+        {redirecting ? "구글로 이동 중…" : "구글로 로그인"}
       </button>
     </div>
   );

@@ -1,15 +1,23 @@
 import { Suspense } from "react";
+import { Notice } from "@/app/_ui/Notice";
+import { Loading } from "@/app/_ui/Loading";
 import { LoginButton } from "./LoginButton";
 
+// 로그인 화면: 제목 → 안내 한 줄 → 핵심 버튼 1개 (docs/design.md "폼 화면").
+// 로그인 전이라 "처음으로" 링크는 두지 않는다.
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-4 p-6">
-      <h1 className="text-xl font-bold">여행 전 체크리스트</h1>
+    <Notice
+      back={false}
+      heading="여행 전 체크리스트"
+      action={
+        <Suspense fallback={<Loading />}>
+          <LoginState searchParams={searchParams} />
+        </Suspense>
+      }
+    >
       <p>체크리스트를 만들고 보려면 로그인해 주세요.</p>
-      <Suspense fallback={<p>불러오는 중…</p>}>
-        <LoginState searchParams={searchParams} />
-      </Suspense>
-    </main>
+    </Notice>
   );
 }
 

@@ -52,8 +52,9 @@ export default function EditDates({
     return (
       <button
         type="button"
-        className="self-start underline"
-        style={{ fontSize: 16, fontWeight: 500 }}
+        className="inline-flex items-center self-start underline"
+        // 누르는 영역을 높이 44px로 키우되, 위아래 음수 여백으로 줄 간격은 그대로 둔다.
+        style={{ fontSize: 16, fontWeight: 500, minHeight: 44, margin: "-10px 0" }}
         onClick={() => {
           setError(null);
           // 열 때마다 저장된 날짜에서 시작한다. (취소한 값이 남지 않게)

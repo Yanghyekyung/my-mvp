@@ -225,7 +225,7 @@ export default async function RiskAlerts({
             target="_blank"
             className="underline"
           >
-            위험지도 보기
+            여행경보 지도 보기
           </Link>
         </p>
       )}

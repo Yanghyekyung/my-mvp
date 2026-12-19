@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { ITEM_KEYS } from "@/lib/trip";
 import { Frame } from "@/app/_ui/Frame";
+import { Loading } from "@/app/_ui/Loading";
 import {
   errorText,
   primaryButton,
@@ -21,7 +22,7 @@ export default function HomePage() {
   return (
     <Frame>
       <Refresh />
-      <Suspense fallback={<p className="text-base">불러오는 중…</p>}>
+      <Suspense fallback={<Loading />}>
         <Account />
       </Suspense>
     </Frame>

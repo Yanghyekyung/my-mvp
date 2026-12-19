@@ -143,6 +143,19 @@ export function RowText({
   );
 }
 
+// 카드 안에서 한 줄을 불러오는 동안. 화면 전체의 Loading과 같은 모양(서브텍스트 색)이다.
+export function RowLoading({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      role="status"
+      className="text-base not-first:border-t"
+      style={{ ...rowLine, ...sub, padding: "var(--gap) 0" }}
+    >
+      {children}
+    </p>
+  );
+}
+
 // 정보 한 줄: 체크 칸 · 항목 이름 · 핵심 문구 · 배지. 본문이 있으면 눌러서 펼친다.
 // 체크 칸을 눌러도 펼쳐지거나 접히지 않는다 (summary 안의 button이라서).
 export function InfoRow({

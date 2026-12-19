@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { Frame } from "@/app/_ui/Frame";
+import { Loading } from "@/app/_ui/Loading";
 import { errorText, sub, title } from "@/app/_ui/tokens";
 import TripForm from "./TripForm";
 
@@ -20,7 +21,7 @@ export default function NewTripPage() {
           목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
         </p>
       </header>
-      <Suspense fallback={<p className="text-base">불러오는 중…</p>}>
+      <Suspense fallback={<Loading />}>
         <Form />
       </Suspense>
     </Frame>
