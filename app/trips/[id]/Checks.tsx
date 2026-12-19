@@ -2,6 +2,9 @@
 
 import { createContext, useContext, useState } from "react";
 import { setCheck } from "@/app/actions";
+import { Icon } from "@/app/_ui/Icon";
+import { ToastProvider, useNotify } from "@/app/_ui/Toast";
+import { errorText } from "@/app/_ui/tokens";
 import { ITEM_KEYS } from "@/lib/trip";
 
 type State = {
@@ -24,7 +27,6 @@ export function Checks({
   children: React.ReactNode;
 }) {
   const [checked, setChecked] = useState(() => initial && new Set(initial));
-
   function set(itemKey: string, value: boolean) {
     setChecked((previous) => {
       const next = new Set(previous);
@@ -34,72 +36,131 @@ export function Checks({
     });
   }
 
-  return <Context value={{ tripId, checked, set }}>{children}</Context>;
+  return (
+    <Context value={{ tripId, checked, set }}>
+      <ToastProvider>{children}</ToastProvider>
+    </Context>
+  );
 }
 
 export function useTripId() {
   return useContext(Context)!.tripId;
 }
 
-export function CheckCount() {
+// "15개 중 n개 확인" + 진행 막대 (docs/design.md "진행 막대")
+export function CheckProgress() {
   const { checked } = useContext(Context)!;
+  const total = ITEM_KEYS.length;
   if (!checked)
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-base" style={errorText}>
         체크한 기록을 불러오지 못했습니다. 새로고침해 주세요.
       </p>
     );
+  const done = ITEM_KEYS.filter((key) => checked.has(key)).length;
   return (
-    <p className="font-bold">
-      {ITEM_KEYS.length}개 중{" "}
-      {ITEM_KEYS.filter((key) => checked.has(key)).length}개 확인
-    </p>
+    <>
+      <p className="text-base">
+        {total}개 중 {done}개 확인
+      </p>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        style={{
+          background: "var(--hairline-soft)",
+          height: 8,
+          borderRadius: 4,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            background: "var(--ink)",
+            height: "100%",
+            width: `${(done / total) * 100}%`,
+            borderRadius: 4,
+          }}
+        />
+      </div>
+    </>
   );
 }
 
-export function ItemCheck({
+// 체크 칸 (docs/design.md "체크 칸"): 24px 칸, 40px 후광, 48px 누르는 영역.
+// 체크 전은 2px 선만, 체크 후는 주색 바탕 + 검정 체크. 후광은 상태마다 진해진다.
+export function ItemCheckBox({
   itemKey,
-  children,
+  label,
+  className = "",
 }: {
   itemKey: string;
-  children: React.ReactNode;
+  label: string;
+  className?: string;
 }) {
   const { tripId, checked, set } = useContext(Context)!;
+  const notify = useNotify();
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   async function change(value: boolean) {
     // 먼저 바꿔 보여 주고, 저장에 실패하면 되돌린다.
     set(itemKey, value);
     setSaving(true);
-    setFailed(false);
     const ok = await setCheck(tripId, itemKey, value)
       .then((result) => result.ok)
       .catch(() => false);
     if (!ok) {
       set(itemKey, !value);
-      setFailed(true);
+      notify("저장하지 못했습니다. 다시 눌러 주세요.");
     }
     setSaving(false);
   }
 
+  const on = checked?.has(itemKey) ?? false;
+  // 저장하는 동안과 기록을 못 읽었을 때는 누를 수 없다 (비활성 모양).
+  const disabled = !checked || saving;
+  const halo = disabled
+    ? ""
+    : on
+      ? "group-hover:bg-[rgb(0_240_160/0.2)] group-focus-visible:bg-[rgb(0_240_160/0.32)] group-active:bg-[rgb(0_240_160/0.48)]"
+      : "group-hover:bg-[rgb(34_34_34/0.08)] group-focus-visible:bg-[rgb(34_34_34/0.12)] group-active:bg-[rgb(34_34_34/0.16)]";
+
   return (
-    <>
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          className="size-4 shrink-0"
-          checked={checked?.has(itemKey) ?? false}
-          disabled={!checked || saving}
-          onChange={(event) => change(event.target.checked)}
-        />
-        <span>{children}</span>
-      </label>
-      {failed && (
-        <span role="alert" className="block text-sm font-normal text-red-600">
-          저장하지 못했습니다. 다시 눌러 주세요.
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      aria-label={`${label} 확인`}
+      disabled={disabled}
+      onClick={() => change(!on)}
+      className={`group flex size-12 shrink-0 items-center justify-center outline-none ${
+        disabled ? "cursor-default" : "cursor-pointer"
+      } ${className}`}
+    >
+      <span
+        className={`flex size-10 items-center justify-center rounded-full ${halo}`}
+      >
+        <span
+          className="box-border flex size-6 items-center justify-center rounded-lg"
+          style={{
+            background: on
+              ? disabled
+                ? "var(--muted-soft)"
+                : "var(--primary)"
+              : "transparent",
+            border: on
+              ? "none"
+              : `2px solid ${disabled ? "var(--hairline)" : "var(--body)"}`,
+          }}
+        >
+          {on && (
+            <span style={{ color: disabled ? "#FFFFFF" : "var(--ink)", display: "flex" }}>
+              <Icon name="check" />
+            </span>
+          )}
         </span>
-      )}
-    </>
+      </span>
+    </button>
   );
 }

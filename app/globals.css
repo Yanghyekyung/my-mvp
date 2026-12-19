@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* 창 뒤 어두운 바탕(scrim): 검정 50% (Airbnb DESIGN.md) */
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}

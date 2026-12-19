@@ -1,8 +1,8 @@
 import { io } from "next/cache";
 import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
-import { ItemCheck } from "./Checks";
-import SourceNote from "./SourceNote";
+import { bold } from "@/app/_ui/tokens";
+import { badgesFor, InfoRow, SourceLine } from "./ui";
 
 // 위험지역이 아닌 정보는 30일이 지나면 오래된 것으로 본다 (decisions.md D8).
 const MAX_AGE_DAYS = 30;
@@ -26,57 +26,66 @@ export default async function ArrivalCard({
     .order("is_official", { ascending: false })
     .order("id");
 
+  const name = "입국신고서";
+  // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
+  if (error)
+    return (
+      <InfoRow
+        itemKey="arrival_card"
+        name={name}
+        headline="신고서 정보를 불러오지 못했습니다."
+        headlineAlert
+      />
+    );
+  if (!rows?.length)
+    return (
+      <InfoRow
+        itemKey="arrival_card"
+        name={name}
+        headline="자료 없음 · 공식 안내를 확인하지 못했습니다 (신고서가 필요 없다는 뜻은 아닙니다)"
+        badges={["기준이 불명확함"]}
+      />
+    );
+
   // 작성 시기 값이 갈리거나 공식 출처가 없으면 "확인됨"을 붙이지 않는다 (D11).
-  const unclear = rows?.length ? !judgeEntry(rows, 0).confirmed : false;
+  const unclear = !judgeEntry(rows, 0).confirmed;
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-bold">
-        <ItemCheck itemKey="arrival_card">입국신고서</ItemCheck>
-      </h2>
-      {error ? (
-        // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
-        <p role="alert" className="text-red-600">
-          신고서 정보를 불러오지 못했습니다.
-        </p>
-      ) : !rows?.length ? (
-        <p>
-          자료 없음 · 공식 안내를 확인하지 못했습니다 (신고서가 필요 없다는 뜻은
-          아닙니다)
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <p>
-                <strong>{row.detail_text}</strong>
-              </p>
-              <p className="text-sm">작성 시기: {row.value_text}</p>
-              {row.apply_url && (
-                <a
-                  href={row.apply_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm underline"
-                >
-                  공식 사이트에서 작성
-                </a>
-              )}
-              <p className="text-sm text-gray-600">
-                {row.source_name}
-                {!row.is_official && " (공식 출처 아님)"}
-              </p>
-              <SourceNote
-                sourceUrl={row.source_url}
-                checkedAt={row.checked_on}
-                maxAgeDays={MAX_AGE_DAYS}
-                logAs="arrival_card"
-                unclear={unclear}
-              />
-            </li>
-          ))}
-        </ul>
+    <InfoRow
+      itemKey="arrival_card"
+      name={name}
+      headline={rows.map((row) => row.detail_text).join(" / ")}
+      badges={badgesFor(
+        rows.map((row) => ({
+          checkedAt: row.checked_on,
+          maxAgeDays: MAX_AGE_DAYS,
+          unclear,
+        })),
       )}
-    </section>
+    >
+      {rows.map((row) => (
+        <div key={row.id} className="flex flex-col" style={{ gap: 8 }}>
+          <p className="text-base">작성 시기: {row.value_text}</p>
+          {row.apply_url && (
+            <a
+              href={row.apply_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-base underline"
+              style={bold}
+            >
+              공식 사이트에서 작성
+            </a>
+          )}
+          <SourceLine
+            name={row.source_name}
+            official={row.is_official}
+            checkedAt={row.checked_on}
+            sourceUrl={row.source_url}
+            logAs="arrival_card"
+          />
+        </div>
+      ))}
+    </InfoRow>
   );
 }

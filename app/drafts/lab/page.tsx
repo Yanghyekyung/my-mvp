@@ -14,6 +14,7 @@ const vars = {
   "--radius-button": "8px",
   "--primary-soft": "#D9FDF1",
   "--primary-strong": "#007A52",
+  "--ink-sub": "#3F3F3F",
   "--ink-active": "#000000",
   "--disabled-bg": "#E8E8E8",
   "--disabled-text": "#9E9E9E",
@@ -75,7 +76,7 @@ function CheckCard({ label, checked, strike }: { label: string; checked: boolean
   const faded = checked && strike === "all";
   return (
     <div className="flex flex-col" style={{ ...card, gap: 8 }}>
-      <p className="text-sm" style={{ marginBottom: 8 }}>{label}</p>
+      <p className="text-sm" style={{ marginBottom: 8, color: "var(--ink-sub)" }}>{label}</p>
       <div
         className="flex items-center"
         style={{
@@ -90,7 +91,9 @@ function CheckCard({ label, checked, strike }: { label: string; checked: boolean
             height: 24,
             borderRadius: 8,
             flex: "none",
-            background: checked ? "var(--primary)" : "var(--surface)",
+            boxSizing: "border-box",
+            background: checked ? "var(--primary)" : "transparent",
+            border: checked ? "none" : "2px solid #3F3F3F",
           }}
         >
           {checked && (
@@ -145,13 +148,8 @@ function Box({
   const alpha =
     halo === "none" ? 0 : haloAlpha[checked ? "checked" : "unchecked"][halo];
   const haloColor = checked ? "0, 240, 160" : "34, 34, 34";
-  const fill = disabled
-    ? checked
-      ? "#9E9E9E"
-      : "#E8E8E8"
-    : checked
-      ? "var(--primary)"
-      : "var(--surface)";
+  const fill = checked ? (disabled ? "#9E9E9E" : "var(--primary)") : "transparent";
+  const border = checked ? "none" : `2px solid ${disabled ? "#D6D6D6" : "#3F3F3F"}`;
   return (
     <span
       aria-hidden
@@ -166,7 +164,7 @@ function Box({
     >
       <span
         className="flex items-center justify-center"
-        style={{ width: 24, height: 24, borderRadius: 8, background: fill }}
+        style={{ width: 24, height: 24, borderRadius: 8, boxSizing: "border-box", background: fill, border }}
       >
         {checked && (
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -224,7 +222,7 @@ function Row({
       <div className="flex items-center justify-between">
         <div className="flex flex-col" style={{ gap: 4 }}>
           <span className="text-base font-semibold">{name}</span>
-          <span className="text-sm">출발일 {date}</span>
+          <span className="text-sm" style={{ color: "var(--ink-sub)" }}>출발일 {date}</span>
         </div>
         <span className="text-base">15개 중 {done}개 확인</span>
       </div>
@@ -330,7 +328,7 @@ export default function Lab() {
               <div key={v.name} className="flex flex-col" style={{ ...card, gap: 12 }}>
                 <span className="text-base font-semibold">{v.name}</span>
                 <div>{v.node}</div>
-                <span className="text-sm">{v.note}</span>
+                <span className="text-sm" style={{ color: "var(--ink-sub)" }}>{v.note}</span>
               </div>
             ))}
           </div>
@@ -353,7 +351,7 @@ export default function Lab() {
               <span className="px-3 py-1 text-sm font-medium" style={badge}>
                 확인됨
               </span>
-              <span className="text-sm">
+              <span className="text-sm" style={{ color: "var(--ink-sub)" }}>
                 주베트남 한국대사관 · 확인 기준일 2026-12-19
               </span>
             </div>
@@ -382,7 +380,7 @@ export default function Lab() {
                   {boxColumns.map((c) => (
                     <div key={c.name} className="flex flex-col items-center" style={{ gap: 4, width: 88 }}>
                       <Box checked={checked} halo={c.halo} disabled={c.disabled} />
-                      <span className="text-sm text-center">{c.name}</span>
+                      <span className="text-sm text-center" style={{ color: "var(--ink-sub)" }}>{c.name}</span>
                     </div>
                   ))}
                 </div>
@@ -395,7 +393,7 @@ export default function Lab() {
                   {s.box}
                   <div className="flex flex-col" style={{ gap: 2 }}>
                     <span className="text-base font-semibold">{s.name}</span>
-                    <span className="text-sm">{s.note}</span>
+                    <span className="text-sm" style={{ color: "var(--ink-sub)" }}>{s.note}</span>
                   </div>
                 </div>
               ))}
@@ -442,16 +440,6 @@ export default function Lab() {
                 maxWidth: 360,
               }}
             >
-              <span
-                aria-hidden
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
-                  background: "#F04438",
-                  flex: "none",
-                }}
-              />
               저장하지 못했습니다. 잠시 후 다시 시도해 주세요.
             </div>
           </div>

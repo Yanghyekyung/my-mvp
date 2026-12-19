@@ -5,28 +5,27 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PACKING_ITEMS, stayDays } from "@/lib/trip";
 import ArrivalCard from "./ArrivalCard";
-import { CheckCount, Checks, ItemCheck } from "./Checks";
+import { CheckProgress, Checks } from "./Checks";
 import LogReopen from "./LogReopen";
 import CountryItems from "./CountryItems";
 import EditDates from "./EditDates";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
+import { primaryButton, primaryButtonClass, sub, title } from "@/app/_ui/tokens";
+import { Frame, Group, PackingRow, RowText } from "./ui";
 import Weather from "./Weather";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function TripPage({ params }: PageProps<"/trips/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-4 p-6">
-      <Link href="/" className="text-sm underline">
-        처음으로
-      </Link>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+    <Frame>
+      <Suspense fallback={<p className="text-base">불러오는 중…</p>}>
         {params.then(({ id }) => (
           <Trip id={id} />
         ))}
       </Suspense>
-    </main>
+    </Frame>
   );
 }
 
@@ -67,61 +66,93 @@ async function Trip({ id }: { id: string }) {
       tripId={id}
       initial={checkError ? null : checks.map((c) => c.item_key as string)}
     >
-      <h1 className="text-xl font-bold">
-        {trip.countries.name_ko}
-        {trip.cities && ` · ${trip.cities.name_ko}`}
-      </h1>
-      <p>
-        {trip.depart_on} ~ {trip.return_on} · 체류{" "}
-        {stayDays(trip.depart_on, trip.return_on)}일
-      </p>
-      <p className="text-sm text-gray-600">
-        실제 도착·출국일과 하루 정도 다를 수 있음
-      </p>
-      <EditDates
-        tripId={id}
-        departOn={trip.depart_on}
-        returnOn={trip.return_on}
-      />
-      <CheckCount />
+      <header className="flex flex-col" style={{ gap: 8 }}>
+        <Link href="/" className="text-sm underline" style={sub}>
+          처음으로
+        </Link>
+        <h1 style={title}>
+          {trip.countries.name_ko}
+          {trip.cities && ` · ${trip.cities.name_ko}`}
+        </h1>
+        <p className="text-base">
+          {trip.depart_on} ~ {trip.return_on} · 체류{" "}
+          {stayDays(trip.depart_on, trip.return_on)}일
+        </p>
+        <p className="text-sm" style={sub}>
+          실제 도착·출국일과 하루 정도 다를 수 있음
+        </p>
+        <div style={{ marginTop: "var(--gap)" }}>
+          <EditDates
+            tripId={id}
+            departOn={trip.depart_on}
+            returnOn={trip.return_on}
+          />
+        </div>
+      </header>
       <LogReopen tripId={id} />
-      <Suspense fallback={<p>입국 정보 불러오는 중…</p>}>
-        <Entry
-          countryCode={trip.country_code}
-          stay={stayDays(trip.depart_on, trip.return_on)}
-        />
-      </Suspense>
-      <Suspense fallback={<p>신고서 정보 불러오는 중…</p>}>
-        <ArrivalCard countryCode={trip.country_code} />
-      </Suspense>
-      <Suspense fallback={<p>위험지역 불러오는 중…</p>}>
-        <RiskAlerts
-          countryCode={trip.country_code}
-          city={trip.cities?.name_ko ?? null}
-          tripId={id}
-        />
-      </Suspense>
-      <Suspense fallback={<p>날씨 불러오는 중…</p>}>
-        <Weather
-          countryCode={trip.country_code}
-          cityId={trip.city_id}
-          departOn={trip.depart_on}
-          returnOn={trip.return_on}
-        />
-      </Suspense>
-      <h2 className="font-bold">기본 준비물</h2>
-      <ul className="flex flex-col gap-1">
+
+      {/* 스크롤해도 위에 붙어 있어, 어디를 보고 있든 남은 개수가 보인다 */}
+      <div
+        className="flex flex-col"
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 1,
+          gap: 8,
+          background: "var(--bg)",
+          margin: "calc(var(--gap) * -1) calc(var(--pad) * -1)",
+          padding: "var(--gap) var(--pad)",
+          borderBottom: "1px solid var(--hairline)",
+        }}
+      >
+        <CheckProgress />
+      </div>
+
+      <Group name="먼저 확인할 것">
+        <Suspense fallback={<RowText>위험지역 불러오는 중…</RowText>}>
+          <RiskAlerts
+            countryCode={trip.country_code}
+            city={trip.cities?.name_ko ?? null}
+            tripId={id}
+          />
+        </Suspense>
+        <Suspense fallback={<RowText>날씨 불러오는 중…</RowText>}>
+          <Weather
+            countryCode={trip.country_code}
+            cityId={trip.city_id}
+            departOn={trip.depart_on}
+            returnOn={trip.return_on}
+          />
+        </Suspense>
+        <Suspense fallback={<RowText>입국 정보 불러오는 중…</RowText>}>
+          <Entry
+            countryCode={trip.country_code}
+            stay={stayDays(trip.depart_on, trip.return_on)}
+          />
+        </Suspense>
+        <Suspense fallback={<RowText>신고서 정보 불러오는 중…</RowText>}>
+          <ArrivalCard countryCode={trip.country_code} />
+        </Suspense>
+      </Group>
+
+      <Group name="나라별 준비물">
+        <Suspense fallback={<RowText>나라별 준비물 불러오는 중…</RowText>}>
+          <CountryItems countryCode={trip.country_code} />
+        </Suspense>
+      </Group>
+
+      <Group name="기본 준비물">
         {PACKING_ITEMS.map((item) => (
-          <li key={item.key}>
-            <ItemCheck itemKey={item.key}>{item.label}</ItemCheck>
-          </li>
+          <PackingRow key={item.key} itemKey={item.key} label={item.label} />
         ))}
-      </ul>
-      <Suspense fallback={<p>나라별 준비물 불러오는 중…</p>}>
-        <CountryItems countryCode={trip.country_code} />
-      </Suspense>
+      </Group>
+
       {/* 체크는 누를 때 이미 저장된다. 이 버튼은 목록으로 가기만 한다. */}
-      <Link href="/trips" className="rounded border px-4 py-2 text-center">
+      <Link
+        href="/trips"
+        className={`text-center ${primaryButtonClass}`}
+        style={primaryButton}
+      >
         확인
       </Link>
     </Checks>
@@ -129,5 +160,5 @@ async function Trip({ id }: { id: string }) {
 }
 
 function Missing() {
-  return <p>없는 체크리스트</p>;
+  return <p className="text-base">없는 체크리스트</p>;
 }

@@ -2,6 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { updateDates } from "@/app/actions";
+import { DateRangePicker } from "@/app/_ui/DateRangePicker";
+import { todayInKorea } from "@/lib/trip";
+import { disabledButton, errorText, secondaryButton } from "@/app/_ui/tokens";
+
+// 입력 칸: TripForm과 같은 모양 (Airbnb text-input)
+const inputClass =
+  "w-full rounded-[var(--radius-input)] border border-[color:var(--hairline)] bg-white px-3 py-3.5 text-base text-[color:var(--ink)] outline-none focus:border-[color:var(--ink)] focus:outline-2 focus:-outline-offset-1 focus:outline-[color:var(--ink)]";
+const input = { minHeight: 56 } as const;
 
 // 목적지는 고칠 수 없다. 날짜만 고친다.
 export default function EditDates({
@@ -16,6 +24,8 @@ export default function EditDates({
   const [editing, setEditing] = useState(false);
   const [saving, startSaving] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [depart, setDepart] = useState(departOn);
+  const [ret, setRet] = useState(returnOn);
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     // action을 쓰면 오류가 났을 때 입력값이 지워진다.
@@ -42,47 +52,48 @@ export default function EditDates({
     return (
       <button
         type="button"
-        className="self-start rounded border px-3 py-1 text-sm"
+        className="self-start underline"
+        style={{ fontSize: 16, fontWeight: 500 }}
         onClick={() => {
           setError(null);
+          // 열 때마다 저장된 날짜에서 시작한다. (취소한 값이 남지 않게)
+          setDepart(departOn);
+          setRet(returnOn);
           setEditing(true);
         }}
       >
-        날짜 고치기
+        날짜 수정
       </button>
     );
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-2 rounded border p-3">
-      <label className="flex flex-col gap-1">
-        출발일
-        <input
-          type="date"
-          name="depart_on"
-          required
-          defaultValue={departOn}
-          className="rounded border p-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        귀국일
-        <input
-          type="date"
-          name="return_on"
-          required
-          defaultValue={returnOn}
-          className="rounded border p-2"
-        />
-      </label>
+    <form onSubmit={save} className="flex flex-col" style={{ gap: "var(--gap)" }}>
+      <DateRangePicker
+        label="여행기간"
+        nameStart="depart_on"
+        nameEnd="return_on"
+        start={depart}
+        end={ret}
+        onChange={(start, end) => {
+          setDepart(start);
+          setRet(end);
+        }}
+        // 저장된 출발일은 지난 날짜여도 그대로 둘 수 있다.
+        min={todayInKorea()}
+        allow={departOn}
+        fieldClass={inputClass}
+        fieldStyle={input}
+      />
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-base" style={errorText}>
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-end" style={{ gap: "var(--gap)" }}>
         <button
           type="button"
-          className="rounded border px-4 py-2"
+          className="underline"
+          style={{ fontSize: 16, fontWeight: 500 }}
           disabled={saving}
           onClick={() => setEditing(false)}
         >
@@ -90,7 +101,7 @@ export default function EditDates({
         </button>
         <button
           type="submit"
-          className="rounded border px-4 py-2 disabled:opacity-50"
+          style={saving ? disabledButton : secondaryButton}
           disabled={saving}
         >
           {saving ? "저장 중…" : "저장"}

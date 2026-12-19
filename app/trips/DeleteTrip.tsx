@@ -2,6 +2,15 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { deleteTrip } from "@/app/actions";
+import { useNotify } from "@/app/_ui/Toast";
+import {
+  card,
+  disabledButton,
+  primaryButton,
+  primaryButtonClass,
+  secondaryButton,
+  sub,
+} from "@/app/_ui/tokens";
 
 export default function DeleteTrip({
   tripId,
@@ -12,7 +21,7 @@ export default function DeleteTrip({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [deleting, setDeleting] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const notify = useNotify();
 
   // 다른 화면으로 가면 열어 둔 확인 창을 닫는다.
   useLayoutEffect(() => {
@@ -22,46 +31,56 @@ export default function DeleteTrip({
 
   async function remove() {
     setDeleting(true);
-    setFailed(false);
     const ok = await deleteTrip(tripId)
       .then((result) => result.ok)
       .catch(() => false);
-    if (!ok) setFailed(true);
     setDeleting(false);
+    if (ok) {
+      // 줄이 지워지면 이 컴포넌트도 사라진다. 토스트는 위쪽 ToastProvider가 보여 준다.
+      notify("삭제했습니다.");
+      return;
+    }
+    // 토스트가 확인 창 뒤에 가려지지 않도록 창을 닫고 알린다. 다시 누르면 다시 시도할 수 있다.
+    dialog.current?.close();
+    notify("삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
 
   return (
     <>
       <button
         type="button"
-        className="rounded border px-3 text-sm"
+        className="text-sm underline"
+        style={sub}
         aria-label={`${name} 삭제`}
-        onClick={() => {
-          setFailed(false);
-          dialog.current?.showModal();
-        }}
+        onClick={() => dialog.current?.showModal()}
       >
         삭제
       </button>
       <dialog
         ref={dialog}
-        className="m-auto w-full max-w-xs rounded border p-4"
+        className="m-auto"
+        style={{
+          ...card,
+          color: "var(--ink)",
+          width: "calc(100% - var(--pad) * 2)",
+          maxWidth: 360,
+        }}
         // 지우는 중에는 Esc로 닫지 않는다.
         onCancel={(event) => deleting && event.preventDefault()}
       >
-        <p className="font-bold">{name} 체크리스트를 삭제할까요?</p>
-        <p className="mt-2 text-sm">
+        <p className="text-base" style={{ fontWeight: 600 }}>
+          {name} 체크리스트를 삭제할까요?
+        </p>
+        <p className="text-sm" style={{ ...sub, marginTop: 8 }}>
           체크한 기록도 함께 지워지고 되돌릴 수 없습니다.
         </p>
-        {failed && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
-            삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.
-          </p>
-        )}
-        <div className="mt-4 flex justify-end gap-2">
+        <div
+          className="flex justify-end"
+          style={{ gap: 8, marginTop: "var(--gap)" }}
+        >
           <button
             type="button"
-            className="rounded border px-4 py-2"
+            style={secondaryButton}
             disabled={deleting}
             onClick={() => dialog.current?.close()}
           >
@@ -69,7 +88,8 @@ export default function DeleteTrip({
           </button>
           <button
             type="button"
-            className="rounded border border-red-600 px-4 py-2 text-red-600 disabled:opacity-50"
+            className={deleting ? "" : primaryButtonClass}
+            style={deleting ? disabledButton : primaryButton}
             disabled={deleting}
             onClick={remove}
           >

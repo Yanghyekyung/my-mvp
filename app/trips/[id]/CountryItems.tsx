@@ -1,8 +1,7 @@
 import { io } from "next/cache";
 import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
-import { ItemCheck } from "./Checks";
-import SourceNote from "./SourceNote";
+import { badgesFor, InfoRow, RowText, SourceLine } from "./ui";
 
 // 위험지역이 아닌 정보는 30일이 지나면 오래된 것으로 본다 (decisions.md D8).
 const MAX_AGE_DAYS = 30;
@@ -13,6 +12,7 @@ const KINDS = [
   { kind: "restriction_food", title: "음식 반입" },
 ];
 
+// 세 줄(변환 플러그, 의약품 반입, 음식 반입)을 형제로 돌려준다.
 export default async function CountryItems({
   countryCode,
 }: {
@@ -33,53 +33,49 @@ export default async function CountryItems({
     .order("is_official", { ascending: false })
     .order("id");
 
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-bold">나라별 준비물</h2>
-      {error ? (
-        // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
-        <p role="alert" className="text-red-600">
-          나라별 준비물을 불러오지 못했습니다.
-        </p>
-      ) : (
-        KINDS.map(({ kind, title }) => {
-          const found = rows.filter((row) => row.kind === kind);
-          const confirmed =
-            found.length > 0 && judgeEntry(found, 0).confirmed;
+  // 못 읽은 것을 "자료 없음"으로 보이게 하지 않는다.
+  if (error)
+    return <RowText alert>나라별 준비물을 불러오지 못했습니다.</RowText>;
 
-          return (
-            <div key={kind} className="flex flex-col gap-1">
-              <h3 className="text-sm font-bold text-gray-600">
-                <ItemCheck itemKey={kind}>{title}</ItemCheck>
-              </h3>
-              {found.length === 0 ? (
-                <p>공식 안내를 확인하지 못했습니다</p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {found.map((row) => (
-                    <li key={row.id}>
-                      <p className="font-bold">{row.value_text}</p>
-                      {row.detail_text && (
-                        <p className="text-sm">{row.detail_text}</p>
-                      )}
-                      <p className="text-sm text-gray-600">
-                        {row.source_name}
-                        {!row.is_official && " (공식 출처 아님)"}
-                      </p>
-                      <SourceNote
-                        sourceUrl={row.source_url}
-                        checkedAt={row.checked_on}
-                        maxAgeDays={MAX_AGE_DAYS}
-                        unclear={!confirmed}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })
-      )}
-    </section>
-  );
+  return KINDS.map(({ kind, title }) => {
+    const found = rows.filter((row) => row.kind === kind);
+    if (found.length === 0)
+      return (
+        <InfoRow
+          key={kind}
+          itemKey={kind}
+          name={title}
+          headline="공식 안내를 확인하지 못했습니다"
+        />
+      );
+    const unclear = !judgeEntry(found, 0).confirmed;
+
+    return (
+      <InfoRow
+        key={kind}
+        itemKey={kind}
+        name={title}
+        headline={found.map((row) => row.value_text).join(" / ")}
+        badges={badgesFor(
+          found.map((row) => ({
+            checkedAt: row.checked_on,
+            maxAgeDays: MAX_AGE_DAYS,
+            unclear,
+          })),
+        )}
+      >
+        {found.map((row) => (
+          <div key={row.id} className="flex flex-col" style={{ gap: 8 }}>
+            {row.detail_text && <p className="text-base">{row.detail_text}</p>}
+            <SourceLine
+              name={row.source_name}
+              official={row.is_official}
+              checkedAt={row.checked_on}
+              sourceUrl={row.source_url}
+            />
+          </div>
+        ))}
+      </InfoRow>
+    );
+  });
 }
