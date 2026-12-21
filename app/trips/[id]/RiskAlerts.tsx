@@ -113,6 +113,7 @@ export default async function RiskAlerts({
     return (
       <InfoRow
         name={name}
+        nameIcon="warning"
         headline="여행경보 정보를 불러오지 못했습니다."
         headlineAlert
       />
@@ -165,6 +166,7 @@ export default async function RiskAlerts({
   return (
     <InfoRow
       name={name}
+      nameIcon="warning"
       nameAddon={<AlertLevelInfo />}
       headline={headline}
       badges={badges}

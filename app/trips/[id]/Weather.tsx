@@ -74,6 +74,7 @@ export default async function Weather({
     return (
       <InfoRow
         name={name}
+        nameIcon="partly_cloudy_day"
         headline="날씨를 불러오지 못했습니다"
         headlineAlert
       />
@@ -82,6 +83,7 @@ export default async function Weather({
     return (
       <InfoRow
         name={name}
+        nameIcon="partly_cloudy_day"
         headline="도시 미등록 · 날씨를 볼 도시가 아직 없습니다."
       />
     );
@@ -91,6 +93,7 @@ export default async function Weather({
   return (
     <InfoRow
       name={name}
+      nameIcon="partly_cloudy_day"
       // 평균과 예보는 따로 실패할 수 있다. 평균이 없어도 예보는 보여 준다.
       headline={
         average

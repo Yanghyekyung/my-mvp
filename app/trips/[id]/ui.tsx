@@ -3,6 +3,7 @@ import { ItemCheckBox } from "./Checks";
 import SourceLink from "./SourceLink";
 import { bold, card, errorText, heading, sub } from "@/app/_ui/tokens";
 import { Frame } from "@/app/_ui/Frame";
+import { Icon, type IconName } from "@/app/_ui/Icon";
 
 export { Frame };
 
@@ -158,6 +159,7 @@ export function InfoRow({
   headline,
   headlineAlert = false,
   nameAddon,
+  nameIcon,
   notice,
   badges = [],
   children,
@@ -169,6 +171,8 @@ export function InfoRow({
   headlineAlert?: boolean;
   // 이름 오른쪽에 붙는 작은 버튼 (예: 인포 아이콘)
   nameAddon?: React.ReactNode;
+  // 이름 왼쪽에 붙는 아이콘 (여행경보·날씨, 2026-12-21 메이커)
+  nameIcon?: IconName;
   // 접혀 있어도 보여야 하는 경고 (예: 체류 일수 초과)
   notice?: React.ReactNode;
   badges?: string[];
@@ -181,6 +185,7 @@ export function InfoRow({
       )}
       <div className="flex flex-1 flex-col" style={{ gap: 8 }}>
         <span className="flex items-center" style={{ gap: 8 }}>
+          {nameIcon && <Icon name={nameIcon} />}
           {/* 체크 칸이 없는 위쪽 정보(여행경보·날씨)는 "나라별 준비물" 같은 섹션 제목과 같은 크기(20px 600)다 (2026-12-21, 메이커) */}
           <span
             className={itemKey ? "text-base" : undefined}
