@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Icon } from "@/app/_ui/Icon";
+import { Icon, type IconName } from "@/app/_ui/Icon";
 import { bold, card, heading, sub, title } from "@/app/_ui/tokens";
 import { press, STEP, tap, track } from "./anim";
 
@@ -22,11 +22,14 @@ function Layer({
   name,
   opacity,
   gap = 64,
+  center = false,
 }: {
   children: ReactNode;
   name?: string;
   opacity?: number;
   gap?: number;
+  // true면 안의 내용을 폰 화면 높이의 가운데에 둔다 (첫 번째 목업의 작성 화면, 2026-12-21 메이커)
+  center?: boolean;
 }) {
   return (
     <div
@@ -38,6 +41,7 @@ function Layer({
         padding: "64px 24px",
         display: "flex",
         flexDirection: "column",
+        justifyContent: center ? "center" : "flex-start",
         gap,
         fontFamily: "'Pretendard Variable', Pretendard, system-ui, sans-serif",
         color: "var(--ink)",
@@ -214,18 +218,40 @@ function Row({
   );
 }
 
-// 내 목록의 표 한 줄 (app/TripRow.tsx와 같은 모양)
-function TripCard({ place, date, done }: { place: string; date: string; done: number }) {
+// 내 목록의 표 한 줄 (app/TripRow.tsx와 같은 모양: 왼쪽 나라 사진 + 오른쪽 글자)
+function TripCard({
+  place,
+  date,
+  done,
+  photo,
+}: {
+  place: string;
+  date: string;
+  done: number;
+  photo?: string;
+}) {
   return (
-    <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-        <span style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <span style={{ ...bodyText, ...bold }}>{place}</span>
-          <span style={{ ...smallText, ...sub }}>출발일 {date}</span>
-        </span>
-        <span style={bodyText}>14개 중 {done}개 준비완료</span>
+    <div style={{ ...card, padding: 0, overflow: "hidden", display: "flex" }}>
+      <div
+        style={{
+          flex: "0 0 96px",
+          background: photo ? `url(${photo}) center / cover` : "var(--hairline-soft)",
+        }}
+      />
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          padding: "16px 20px",
+        }}
+      >
+        <span style={{ ...bodyText, ...bold }}>{place}</span>
+        <span style={{ ...smallText, ...sub }}>출발일 {date}</span>
+        <span style={smallText}>14개 중 {done}개 준비완료</span>
+        <ProgressBar width={`${(done / 14) * 100}%`} />
       </div>
-      <ProgressBar width={`${(done / 14) * 100}%`} />
     </div>
   );
 }
@@ -316,14 +342,23 @@ export function MockCreate() {
       <style>{m1Css}</style>
       {/* 결과: 열린 준비물 리스트 (맨 아래 깔린다) */}
       <Layer opacity={1} name="m1-result">
-        <ChecklistTop place="일본 · 도쿄" />
+        <ChecklistTop place="일본 · 도쿄" photo="/countries/JP.jpg" />
       </Layer>
-      <Layer opacity={0} name="m1-form">
+      <Layer opacity={0} name="m1-form" center>
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={title}>여행 준비물 작성하기</div>
           <p style={bodyText}>여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
         </header>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
+        <div
+          style={{
+            ...card,
+            boxShadow: "var(--shadow)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+            marginTop: -24,
+          }}
+        >
           <Field label="여행지">
             <div style={{ ...fieldLayer, color: "var(--muted)" }}>
               <span>어느 나라로 떠나세요?</span>
@@ -368,28 +403,67 @@ export function MockCreate() {
   );
 }
 
-// 열린 준비물 리스트의 위쪽: 제목 · 날짜 · 여행경보·날씨 카드 · 진행 숫자
-function ChecklistTop({ place }: { place: string }) {
+// 나라 사진 위에 제목·날짜·"날짜 수정"이 흰 글자로 놓인 모양 (app/trips/[id]/page.tsx와 같다)
+function Hero({
+  place,
+  photo,
+  minHeight,
+  dates = true,
+}: {
+  place: string;
+  photo: string;
+  minHeight: number;
+  // false면 제목만 둔다 (두 번째·세 번째 목업, 2026-12-21 메이커)
+  dates?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-end",
+        gap: 8,
+        minHeight,
+        padding: 24,
+        borderRadius: "var(--radius-card)",
+        color: "#fff",
+        backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.15)), url(${photo})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      <div style={title}>{place}</div>
+      {dates && (
+        <>
+          <p style={bodyText}>2026-12-24 ~ 2026-12-28 · 체류 5일</p>
+          <span
+            className="underline"
+            style={{ ...bodyText, fontWeight: 500, alignSelf: "flex-start" }}
+          >
+            날짜 수정
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+// 열린 준비물 리스트의 위쪽: 나라 사진 위 제목·날짜 · 여행경보·날씨(카드 없음) · 진행 숫자
+function ChecklistTop({ place, photo }: { place: string; photo: string }) {
   return (
     <>
-      <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <header style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <BackLink name="준비물 리스트" />
-        <div style={title}>{place}</div>
-        <p style={bodyText}>2026-12-24 ~ 2026-12-28 · 체류 5일</p>
-        <span
-          className="underline"
-          style={{ ...bodyText, fontWeight: 500, alignSelf: "flex-start" }}
-        >
-          날짜 수정
-        </span>
+        <Hero place={place} photo={photo} minHeight={200} />
       </header>
       <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
         <TopCard
           name="여행경보"
-          icon
+          icon="warning"
+          info
           headline="도쿄에 해당하는 경보는 목록에 없습니다"
         />
-        <TopCard name="날씨" headline="평균 최고 10.5°C · 최저 3.2°C" />
+        <TopCard icon="partly_cloudy_day" name="날씨" headline="평균 최고 10.5°C · 최저 3.2°C" />
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
           <p style={bodyText}>14개 중 0개 준비완료</p>
           <ProgressBar width="0%" />
@@ -399,31 +473,33 @@ function ChecklistTop({ place }: { place: string }) {
   );
 }
 
+// 카드 없이 아이콘 + 20px 제목 (app/trips/[id]/ui.tsx의 InfoRow와 같다)
 function TopCard({
   name,
   headline,
   icon,
+  info,
 }: {
   name: string;
   headline: string;
-  icon?: boolean;
+  icon: IconName;
+  info?: boolean;
 }) {
   return (
-    <div style={{ ...card, padding: "8px 24px" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "16px 0" }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ ...bodyText, ...bold }}>{name}</span>
-          {icon && (
-            <span style={{ color: "var(--muted)", display: "flex" }}>
-              <Icon name="info" size={20} />
-            </span>
-          )}
-        </span>
-        <span style={bodyText}>{headline}</span>
-        <span className="underline" style={{ ...smallText, ...sub }}>
-          자세히 보기
-        </span>
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "16px 0" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Icon name={icon} />
+        <span style={heading}>{name}</span>
+        {info && (
+          <span style={{ color: "var(--muted)", display: "flex" }}>
+            <Icon name="info" size={20} />
+          </span>
+        )}
+      </span>
+      <span style={bodyText}>{headline}</span>
+      <span className="underline" style={{ ...smallText, ...sub }}>
+        자세히 보기
+      </span>
     </div>
   );
 }
@@ -522,11 +598,12 @@ const m4Css =
   tap("m4-tap1", 0.6) +
   tap("m4-tap2", 2.7);
 
-// 열린 준비물 리스트의 여행경보·날씨 카드 (app/trips/[id]/RiskAlerts.tsx·Weather.tsx와 같은 모양).
+// 열린 준비물 리스트의 여행경보·날씨 (카드 없이 아이콘 + 20px 제목, app/trips/[id]/RiskAlerts.tsx·Weather.tsx와 같은 모양).
 // 글은 앱이 늘 보여 주는 문구만 쓴다. 단계와 기온은 예시다.
 function InfoCard({
   name,
   icon,
+  info,
   headline,
   more,
   dot,
@@ -534,7 +611,8 @@ function InfoCard({
   children,
 }: {
   name: string;
-  icon?: boolean;
+  icon: IconName;
+  info?: boolean;
   headline: string;
   more: { show: string; hide: string };
   dot: string;
@@ -542,7 +620,7 @@ function InfoCard({
   children: ReactNode;
 }) {
   return (
-    <div style={{ ...card, padding: "8px 24px" }}>
+    <div>
       <div
         style={{
           position: "relative",
@@ -553,8 +631,9 @@ function InfoCard({
         }}
       >
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ ...bodyText, ...bold }}>{name}</span>
-          {icon && (
+          <Icon name={icon} />
+          <span style={heading}>{name}</span>
+          {info && (
             <span style={{ color: "var(--muted)", display: "flex" }}>
               <Icon name="info" size={20} />
             </span>
@@ -583,10 +662,15 @@ export function MockAlerts() {
     <>
       <style>{m4Css}</style>
       <Layer opacity={1} gap={16}>
+        <header style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <BackLink name="준비물 리스트" />
+          <Hero place="프랑스 · 파리" photo="/countries/FR.jpg" minHeight={120} dates={false} />
+        </header>
         <InfoCard
           name="여행경보"
-          icon
-          headline="3단계 출국권고 · 2단계 여행자제"
+          icon="warning"
+          info
+          headline="파리에 해당하는 경보는 목록에 없습니다"
           more={{ show: "m4-show1", hide: "m4-hide1" }}
           dot="m4-tap1"
           open="m4-open1"
@@ -598,12 +682,13 @@ export function MockAlerts() {
         </InfoCard>
         <InfoCard
           name="날씨"
-          headline="평균 최고 24.9°C · 최저 15.1°C"
+          icon="partly_cloudy_day"
+          headline="평균 최고 8.2°C · 최저 3.1°C"
           more={{ show: "m4-show2", hide: "m4-hide2" }}
           dot="m4-tap2"
           open="m4-open2"
         >
-          <p style={bodyText}>나이로비</p>
+          <p style={bodyText}>파리</p>
           <p style={{ ...smallText, ...sub }}>예보가 아니라 지난 5년 평균</p>
           <p style={{ ...smallText, ...sub }}>
             출처: <span className="underline">Open-Meteo.com</span> (
@@ -670,6 +755,10 @@ export function MockCustom() {
     <>
       <style>{m5Css}</style>
       <Layer opacity={1} gap={16}>
+        <header style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <BackLink name="준비물 리스트" />
+          <Hero place="필리핀 · 세부" photo="/countries/PH.jpg" minHeight={120} dates={false} />
+        </header>
         {/* "기본 준비물" 제목 + 오른쪽 "추가" 버튼 */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <div style={heading}>기본 준비물</div>
@@ -757,7 +846,8 @@ export function MockCustom() {
                   boxSizing: "border-box",
                   padding: "14px 24px",
                   borderRadius: "var(--radius-button)",
-                  background: "var(--primary)",
+                  background: "var(--ink)",
+                  color: "#FFFFFF",
                   fontSize: 16,
                   fontWeight: 500,
                   lineHeight: 1.25,
@@ -817,7 +907,8 @@ export function MockCheck() {
             style={{
               minHeight: 48,
               borderRadius: "var(--radius-button)",
-              background: "var(--primary)",
+              background: "var(--ink)",
+              color: "#FFFFFF",
               display: "grid",
               placeItems: "center",
               fontSize: 16,
@@ -826,9 +917,9 @@ export function MockCheck() {
           >
             새 준비물 리스트 만들기
           </div>
-          <TripCard place="일본 · 도쿄" date="2026-12-24" done={2} />
+          <TripCard place="일본 · 도쿄" date="2026-12-24" done={2} photo="/countries/JP.jpg" />
           <TripCard place="베트남 · 다낭" date="2027-02-10" done={0} />
-          <TripCard place="프랑스 · 파리" date="2027-04-02" done={0} />
+          <TripCard place="프랑스 · 파리" date="2027-04-02" done={0} photo="/countries/FR.jpg" />
         </div>
       </Layer>
       <Layer opacity={0} name="m3-check" gap={32}>
@@ -861,8 +952,8 @@ export function MockCheck() {
               marginTop: 32,
               minHeight: 48,
               borderRadius: "var(--radius-button)",
-              background: "var(--primary)",
-              color: "var(--ink)",
+              background: "var(--ink)",
+              color: "#FFFFFF",
               display: "grid",
               placeItems: "center",
               fontSize: 16,

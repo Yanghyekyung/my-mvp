@@ -50,13 +50,13 @@ export function tap(name: string, time: number) {
   ]);
 }
 
-// 버튼 눌림: time초에 바탕이 --primary-active로 바뀌었다가 0.3초 뒤 돌아온다.
+// 버튼 눌림: time초에 바탕이 #484848로 바뀌었다가 0.3초 뒤 돌아온다.
 export function press(name: string, time: number) {
-  const normal = { "background-color": "var(--primary)" };
+  const normal = { "background-color": "var(--ink)" };
   return keyframes(name, [
     [0, normal],
     [time, normal],
-    [time + STEP / 2, { "background-color": "var(--primary-active)" }],
+    [time + STEP / 2, { "background-color": "#484848" }],
     [time + STEP, normal],
     [LOOP, normal],
   ]);

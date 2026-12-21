@@ -60,7 +60,8 @@ export default function Landing() {
   return (
     <Frame width={1080}>
       <header
-        className="flex flex-col [word-break:keep-all]"
+        // 글은 가운데 정렬이고 폭이 600px 이하일 때만 왼쪽 정렬이다 (2026-12-21, 메이커: "600이하만 좌측정렬해라")
+        className="flex flex-col text-left [word-break:keep-all] min-[601px]:mx-auto min-[601px]:text-center"
         style={{ gap: "var(--gap)", maxWidth: 640 }}
       >
         <h1 style={title}>여행 전 준비물 기록하기</h1>
@@ -74,7 +75,7 @@ export default function Landing() {
           style={{ gap: "var(--gap)" }}
         >
           <div
-            className="flex flex-col [word-break:keep-all]"
+            className="flex flex-col text-left [word-break:keep-all] min-[601px]:mx-auto min-[601px]:text-center"
             style={{ gap: 8, maxWidth: 460 }}
           >
             <h2 id={`feature-${index}`} style={heading}>

@@ -6,6 +6,7 @@ import {
   disabledButton,
   errorText,
   primaryButton,
+  primaryButtonClass,
   secondaryButton,
 } from "@/app/_ui/tokens";
 import { createTrip } from "@/app/actions";
@@ -118,13 +119,8 @@ export default function TripForm({
       <button
         type="submit"
         disabled={pending}
-        // 만들기 화면의 "확인"은 검정 바탕 + 흰 글자다 (2026-12-21, 메이커). 누르면 조금 옅어진다.
-        className={pending ? "" : "active:opacity-80"}
-        style={
-          pending
-            ? disabledButton
-            : { ...primaryButton, background: "var(--ink)", color: "#FFFFFF" }
-        }
+        className={pending ? "" : primaryButtonClass}
+        style={pending ? disabledButton : primaryButton}
       >
         {pending ? "저장 중…" : "확인"}
       </button>

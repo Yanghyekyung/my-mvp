@@ -60,14 +60,14 @@ const buttonBase = {
   lineHeight: 1.25,
 } as const;
 
-// 핵심 버튼: 주색 바탕 + 검정 글자 (한 화면에 1개). 흰 글자는 주색 위에서 읽기 어렵다.
-// 누르는 동안 바탕은 --primary-active: className에 primaryButtonClass를 함께 준다.
+// 핵심 버튼: 검정 바탕 + 흰 글자 (한 화면에 1개). 2026-12-21에 메이커가 "모든 버튼 블랙으로"라고 해서 주색에서 바꿨다.
+// 누르는 동안 바탕은 #484848: className에 primaryButtonClass를 함께 준다.
 export const primaryButton = {
   ...buttonBase,
-  background: "var(--btn-bg, var(--primary))",
-  color: "var(--ink)",
+  background: "var(--btn-bg, var(--ink))",
+  color: "#FFFFFF",
 } as const;
-export const primaryButtonClass = "active:[--btn-bg:var(--primary-active)]";
+export const primaryButtonClass = "active:[--btn-bg:#484848]";
 
 // 보조 버튼: 흰 바탕 + 1px 검정 선 (안쪽 여백은 선 두께만큼 줄인다)
 export const secondaryButton = {
@@ -81,6 +81,6 @@ export const secondaryButton = {
 // 비활성 버튼
 export const disabledButton = {
   ...buttonBase,
-  background: "var(--primary-disabled)",
+  background: "var(--hairline-soft)",
   color: "var(--muted)",
 } as const;
