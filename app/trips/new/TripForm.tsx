@@ -144,7 +144,7 @@ export default function TripForm({
               여행 준비물, 빠짐없이 챙겨요
             </p>
             <p className="text-base">
-              구글로 로그인하면 맞춤 준비물 리스트를 바로 만들고, 여행 전까지 필요한 준비물을 하나씩 체크할 수 있어요.
+              로그인하면 맞춤 준비물 리스트를 바로 만들고, 여행 전까지 필요한 준비물을 하나씩 체크할 수 있어요.
             </p>
           </div>
           <LoginButton failed={false} />

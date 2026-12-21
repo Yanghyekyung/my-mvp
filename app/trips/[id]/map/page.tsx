@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { isMapFile, MOFA_ALERT_PAGE } from "@/lib/riskAlerts";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import { AppHeader } from "@/app/_ui/AppHeader";
 import { Frame } from "@/app/_ui/Frame";
 import { Loading } from "@/app/_ui/Loading";
 import { NoticeBody } from "@/app/_ui/Notice";
@@ -79,6 +80,7 @@ async function RiskMap({ id }: { id: string }) {
   return (
     <>
       <header className="flex flex-col" style={{ gap: 8 }}>
+        <AppHeader name="여행경보 지도" />
         <h1 style={title}>{name} 여행경보 지도</h1>
         <p className="text-sm" style={sub}>
           이 탭을 닫으면 준비물 리스트로 돌아갑니다.

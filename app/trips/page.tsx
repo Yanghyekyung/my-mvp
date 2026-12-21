@@ -1,13 +1,13 @@
-import Link from "next/link";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { countedKeys, hiddenKeys } from "@/lib/trip";
 import { Frame } from "@/app/_ui/Frame";
+import { AppHeader } from "@/app/_ui/AppHeader";
 import { Loading } from "@/app/_ui/Loading";
 import { ToastProvider } from "@/app/_ui/Toast";
-import { errorText, sub, title } from "@/app/_ui/tokens";
+import { errorText, title } from "@/app/_ui/tokens";
 import TripRow from "@/app/TripRow";
 import DeleteTrip from "./DeleteTrip";
 import Refresh from "./Refresh";
@@ -18,9 +18,7 @@ export default function TripsPage() {
     <Frame>
       <ToastProvider>
         <header className="flex flex-col" style={{ gap: 8 }}>
-          <Link href="/" className="text-sm underline" style={sub}>
-            처음으로
-          </Link>
+          <AppHeader name="내 목록" />
           <h1 style={title}>내 여행 준비물 리스트</h1>
         </header>
         <Refresh />

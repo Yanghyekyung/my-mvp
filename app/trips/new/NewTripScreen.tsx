@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { AppHeader } from "@/app/_ui/AppHeader";
 import { Frame } from "@/app/_ui/Frame";
 import { Loading } from "@/app/_ui/Loading";
 import { errorText, heading, sub, title } from "@/app/_ui/tokens";
@@ -18,6 +19,7 @@ export default function NewTripScreen({
   return (
     <Frame>
       <header className="flex flex-col" style={{ gap: 8 }}>
+        <AppHeader name="준비물 작성" />
         <h1 style={title}>여행 준비물 작성하기</h1>
         <p className="text-base">여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
       </header>

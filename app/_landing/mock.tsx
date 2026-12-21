@@ -80,10 +80,22 @@ function Dot({
   );
 }
 
-function BackLink() {
+function BackLink({ name }: { name: string }) {
   return (
-    <span className="underline" style={{ ...smallText, ...sub }}>
-      처음으로
+    <span
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr auto 1fr",
+        alignItems: "center",
+      }}
+    >
+      <span style={{ justifySelf: "start", display: "inline-flex" }}>
+        <Icon name="chevron_left" />
+      </span>
+      <span style={{ fontSize: 16, fontWeight: 600 }}>{name}</span>
+      <span style={{ justifySelf: "end", display: "inline-flex" }}>
+        <Icon name="home" />
+      </span>
     </span>
   );
 }
@@ -361,7 +373,7 @@ function ChecklistTop({ place }: { place: string }) {
   return (
     <>
       <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <BackLink />
+        <BackLink name="준비물 리스트" />
         <div style={title}>{place}</div>
         <p style={bodyText}>2026-12-24 ~ 2026-12-28 · 체류 5일</p>
         <span
@@ -797,7 +809,7 @@ export function MockCheck() {
       {/* 결과: 내 목록 */}
       <Layer opacity={1} name="m3-list">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <BackLink />
+          <BackLink name="내 목록" />
           <div style={title}>내 준비물 리스트</div>
         </header>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>

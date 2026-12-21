@@ -20,9 +20,10 @@ import PowerBankNotes from "./PowerBankNotes";
 import EditDates from "./EditDates";
 import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
-import { primaryButton, primaryButtonClass, sub, title } from "@/app/_ui/tokens";
+import { primaryButton, primaryButtonClass, title } from "@/app/_ui/tokens";
 import { NoticeBody } from "@/app/_ui/Notice";
 import { Loading } from "@/app/_ui/Loading";
+import { AppHeader } from "@/app/_ui/AppHeader";
 import {
   Frame,
   Group,
@@ -106,9 +107,7 @@ async function Trip({ id }: { id: string }) {
       hidden={hidden}
     >
       <header className="flex flex-col" style={{ gap: 8 }}>
-        <Link href="/" className="text-sm underline" style={sub}>
-          처음으로
-        </Link>
+        <AppHeader name="준비물 리스트" />
         <h1 style={title}>
           {trip.countries.name_ko}
           {trip.cities && ` · ${trip.cities.name_ko}`}
