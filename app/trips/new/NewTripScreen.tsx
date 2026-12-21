@@ -20,7 +20,11 @@ export default function NewTripScreen({
 }: Pick<PageProps<"/trips/new">, "searchParams"> & { header?: boolean }) {
   return (
     <Frame>
-      <header className="flex flex-col" style={{ gap: 8 }}>
+      {/* 안내 글과 입력(여행지) 사이는 40px: 화면 틀의 간격 64px에서 24px를 줄인다 (2026-12-21, 메이커) */}
+      <header
+        className="flex flex-col"
+        style={{ gap: 8, marginBottom: -24 }}
+      >
         {header && <AppHeader name="준비물 작성" />}
         <h1 style={title}>여행 준비물 작성하기</h1>
         <p className="text-base">여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
