@@ -7,18 +7,12 @@ import { countedKeys, hiddenKeys } from "@/lib/trip";
 import { Frame } from "@/app/_ui/Frame";
 import { Loading } from "@/app/_ui/Loading";
 import { ToastProvider } from "@/app/_ui/Toast";
-import {
-  errorText,
-  primaryButton,
-  primaryButtonClass,
-  sub,
-  title,
-} from "@/app/_ui/tokens";
+import { errorText, sub, title } from "@/app/_ui/tokens";
 import TripRow from "@/app/TripRow";
 import DeleteTrip from "./DeleteTrip";
 import Refresh from "./Refresh";
 
-// 내 목록 화면: 제목 → 핵심 버튼 1개 → 표 한 줄을 세로로 (docs/design.md "목록 화면").
+// 내 목록 화면: 제목 → 표 한 줄을 세로로 (docs/design.md "목록 화면"). 새로 만들기는 "처음으로"(`/`)로 간다.
 export default function TripsPage() {
   return (
     <Frame>
@@ -27,16 +21,9 @@ export default function TripsPage() {
           <Link href="/" className="text-sm underline" style={sub}>
             처음으로
           </Link>
-          <h1 style={title}>내 준비물 리스트</h1>
+          <h1 style={title}>내 여행 준비물 리스트</h1>
         </header>
         <Refresh />
-        <Link
-          href="/trips/new"
-          className={`block text-center ${primaryButtonClass}`}
-          style={primaryButton}
-        >
-          새 준비물 리스트 만들기
-        </Link>
         <Suspense fallback={<Loading />}>
           <Trips />
         </Suspense>
@@ -96,8 +83,7 @@ async function Trips() {
           hiddenKeys(trip.countries.country_info.map((row) => row.kind)),
         );
         return (
-          // 카드는 링크이고, 삭제 버튼은 링크 밖(카드 아래 오른쪽)에 둔다.
-          <li key={trip.id} className="flex flex-col" style={{ gap: 8 }}>
+          <li key={trip.id}>
             <TripRow
               id={trip.id}
               place={place}
@@ -107,13 +93,14 @@ async function Trips() {
                 trip.checks.filter((c) => counted.includes(c.item_key))
                   .length + trip.custom_items.filter((c) => c.checked).length
               }
+              // 삭제 버튼은 카드 안 맨 아래 오른쪽에 둔다 (2026-12-21).
+              action={
+                <DeleteTrip
+                  tripId={trip.id}
+                  name={`${place} (${trip.depart_on} 출발)`}
+                />
+              }
             />
-            <div className="flex justify-end">
-              <DeleteTrip
-                tripId={trip.id}
-                name={`${place} (${trip.depart_on} 출발)`}
-              />
-            </div>
           </li>
         );
       })}

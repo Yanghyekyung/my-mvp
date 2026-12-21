@@ -2,6 +2,8 @@ import Link from "next/link";
 import { card, sub } from "@/app/_ui/tokens";
 
 // 표 한 줄: 왼쪽 이름·출발일, 오른쪽 "15개 중 n개 준비완료", 아래 진행 막대.
+// action(삭제 버튼 등)을 주면 카드 안 맨 아래 오른쪽에 둔다. 버튼은 링크 안에 둘 수 없어서
+// 이때는 카드(div) 안에 링크와 action 줄을 따로 둔다 (2026-12-21).
 // 진행 막대: 채움 --ink, 바탕 --track, 높이 8px, 모서리 4px (design.md)
 export default function TripRow({
   id,
@@ -9,6 +11,7 @@ export default function TripRow({
   departOn,
   total,
   done,
+  action,
 }: {
   id: string;
   place: string;
@@ -16,13 +19,10 @@ export default function TripRow({
   // 기본 항목 + 내가 직접 추가한 항목
   total: number;
   done: number;
+  action?: React.ReactNode;
 }) {
-  return (
-    <Link
-      href={`/trips/${id}`}
-      className="flex flex-col"
-      style={{ ...card, gap: "var(--gap)" }}
-    >
+  const body = (
+    <>
       <span
         className="flex items-center justify-between"
         style={{ gap: "var(--gap)" }}
@@ -59,6 +59,28 @@ export default function TripRow({
           }}
         />
       </span>
-    </Link>
+    </>
+  );
+  if (!action)
+    return (
+      <Link
+        href={`/trips/${id}`}
+        className="flex flex-col"
+        style={{ ...card, gap: "var(--gap)" }}
+      >
+        {body}
+      </Link>
+    );
+  return (
+    <div className="flex flex-col" style={{ ...card, gap: "var(--gap)" }}>
+      <Link
+        href={`/trips/${id}`}
+        className="flex flex-col"
+        style={{ gap: "var(--gap)" }}
+      >
+        {body}
+      </Link>
+      <div className="flex justify-end">{action}</div>
+    </div>
   );
 }
