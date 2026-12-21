@@ -525,6 +525,112 @@ export function MockSources() {
   );
 }
 
+/* ───────── 목업 2: 여행경보와 날씨를 눌러 자세히 보기 ───────── */
+
+const m4Css =
+  // 여행경보: 0.6초에 누름 → 펼침. 날씨: 2.7초에 누름 → 펼침. 5.3초에 모두 접힘.
+  track("m4-open1", "grid-template-rows", [[0, "0fr"], [0.75, "0fr"], [0.75 + T, "1fr"], [5.3, "1fr"], [5.6, "0fr"]]) +
+  track("m4-open2", "grid-template-rows", [[0, "0fr"], [2.85, "0fr"], [2.85 + T, "1fr"], [5.3, "1fr"], [5.6, "0fr"]]) +
+  track("m4-show1", "opacity", [[0, 1], [0.75, 1], [0.75 + T, 0], [5.3, 0], [5.6, 1]]) +
+  track("m4-hide1", "opacity", [[0, 0], [0.75, 0], [0.75 + T, 1], [5.3, 1], [5.6, 0]]) +
+  track("m4-show2", "opacity", [[0, 1], [2.85, 1], [2.85 + T, 0], [5.3, 0], [5.6, 1]]) +
+  track("m4-hide2", "opacity", [[0, 0], [2.85, 0], [2.85 + T, 1], [5.3, 1], [5.6, 0]]) +
+  tap("m4-tap1", 0.6) +
+  tap("m4-tap2", 2.7);
+
+// 열린 체크리스트의 여행경보·날씨 카드 (app/trips/[id]/RiskAlerts.tsx·Weather.tsx와 같은 모양).
+// 글은 앱이 늘 보여 주는 문구만 쓴다. 단계와 기온은 예시다.
+function InfoCard({
+  name,
+  icon,
+  headline,
+  more,
+  dot,
+  open,
+  children,
+}: {
+  name: string;
+  icon?: boolean;
+  headline: string;
+  more: { show: string; hide: string };
+  dot: string;
+  open: string;
+  children: ReactNode;
+}) {
+  return (
+    <div style={{ ...card, padding: "8px 24px" }}>
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          padding: "16px 0",
+        }}
+      >
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ ...bodyText, ...bold }}>{name}</span>
+          {icon && (
+            <span style={{ color: "var(--muted)", display: "flex" }}>
+              <Icon name="info" size={20} />
+            </span>
+          )}
+        </span>
+        <span style={bodyText}>{headline}</span>
+        <span className="underline" style={{ ...smallText, ...sub, display: "grid" }}>
+          <span {...anim(more.show, { gridArea: "1 / 1", opacity: 0 })}>자세히 보기</span>
+          <span {...anim(more.hide, { gridArea: "1 / 1", opacity: 1 })}>접기</span>
+        </span>
+        <Dot name={dot} left={100} />
+      </div>
+      <div {...anim(open, { display: "grid", gridTemplateRows: "1fr" })}>
+        <div style={{ overflow: "hidden", minHeight: 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingBottom: 16 }}>
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MockAlerts() {
+  return (
+    <>
+      <style>{m4Css}</style>
+      <Layer opacity={1} gap={16}>
+        <InfoCard
+          name="여행경보"
+          icon
+          headline="3단계 출국권고 · 2단계 여행자제"
+          more={{ show: "m4-show1", hide: "m4-hide1" }}
+          dot="m4-tap1"
+          open="m4-open1"
+        >
+          <p style={{ ...smallText, ...sub }}>외교부에서 새로 가져옴</p>
+          <p style={{ ...smallText, ...sub }}>
+            확인 기준일 2026-12-21 · <span className="underline">출처</span>
+          </p>
+        </InfoCard>
+        <InfoCard
+          name="날씨"
+          headline="평균 최고 24.9°C · 최저 15.1°C"
+          more={{ show: "m4-show2", hide: "m4-hide2" }}
+          dot="m4-tap2"
+          open="m4-open2"
+        >
+          <p style={bodyText}>나이로비</p>
+          <p style={{ ...smallText, ...sub }}>예보가 아니라 지난 5년 평균</p>
+          <p style={{ ...smallText, ...sub }}>
+            출처: <span className="underline">Open-Meteo.com</span> (
+            <span className="underline">CC BY 4.0</span>) · 평균은 이 서비스에서 계산
+          </p>
+        </InfoCard>
+      </Layer>
+    </>
+  );
+}
+
 /* ───────── 목업 3: 체크하고 확인을 누르면 내 목록에 남는다 ───────── */
 
 export const M3_SCROLL = 330;
