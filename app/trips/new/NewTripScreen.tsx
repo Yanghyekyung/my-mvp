@@ -39,7 +39,7 @@ export default function NewTripScreen({
 type Row = {
   id: string;
   depart_on: string;
-  countries: { name_ko: string; country_info: { kind: string }[] };
+  countries: { code: string; name_ko: string; country_info: { kind: string }[] };
   cities: { name_ko: string } | null;
   checks: { item_key: string }[];
   custom_items: { checked: boolean }[];
@@ -55,7 +55,7 @@ async function MyTrips() {
   const { data: trips } = await supabase
     .from("trips")
     .select(
-      "id, depart_on, countries(name_ko, country_info(kind)), cities(name_ko), checks(item_key), custom_items(checked)",
+      "id, depart_on, countries(code, name_ko, country_info(kind)), cities(name_ko), checks(item_key), custom_items(checked)",
     )
     .order("depart_on")
     .order("created_at")
@@ -85,6 +85,7 @@ async function MyTrips() {
                 : trip.countries.name_ko
             }
             departOn={trip.depart_on}
+            countryCode={trip.countries.code}
             total={counted.length + trip.custom_items.length}
             done={
               trip.checks.filter((c) => counted.includes(c.item_key)).length +
