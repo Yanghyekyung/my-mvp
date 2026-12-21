@@ -1,14 +1,18 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import {
+  card,
   disabledButton,
   errorText,
   primaryButton,
   primaryButtonClass,
+  secondaryButton,
 } from "@/app/_ui/tokens";
 import { createTrip } from "@/app/actions";
-import { todayInKorea } from "@/lib/trip";
+import { LoginButton } from "@/app/login/LoginButton";
+import { checkDates, todayInKorea } from "@/lib/trip";
+import { PENDING_TRIP_COOKIE, pendingTripCookie } from "@/lib/pendingTrip";
 import { DateRangePicker } from "@/app/_ui/DateRangePicker";
 import { Icon } from "@/app/_ui/Icon";
 
@@ -48,7 +52,9 @@ const labelStyle = { fontWeight: 500, color: "var(--muted)" } as const;
 
 export default function TripForm({
   countries,
+  signedIn,
 }: {
+  signedIn: boolean;
   countries: {
     code: string;
     name_ko: string;
@@ -63,6 +69,33 @@ export default function TripForm({
   const [state, formAction, pending] = useActionState(createTrip, {
     error: null,
   });
+  // 로그인하지 않은 사람이 "만들기"를 누르면 고른 값을 쿠키에 적어 두고 로그인을 안내한다.
+  // 로그인하면 /trips/resume이 그 값으로 만든다. 안내 창을 닫으면 이 화면에 머문다 (2026-12-21).
+  const loginDialog = useRef<HTMLDialogElement>(null);
+  const [guestError, setGuestError] = useState<string | null>(null);
+
+  function askLogin(formData: FormData) {
+    const dateError = checkDates(
+      String(formData.get("depart_on") ?? ""),
+      String(formData.get("return_on") ?? ""),
+      todayInKorea(),
+    );
+    setGuestError(dateError);
+    if (dateError) return;
+    document.cookie = pendingTripCookie({
+      countryCode: String(formData.get("country_code") ?? ""),
+      cityId: String(formData.get("city_id") ?? ""),
+      departOn: String(formData.get("depart_on") ?? ""),
+      returnOn: String(formData.get("return_on") ?? ""),
+    });
+    loginDialog.current?.showModal();
+  }
+
+  function closeLoginDialog() {
+    // 로그인하지 않기로 했으면 적어 둔 값도 지운다.
+    document.cookie = `${PENDING_TRIP_COOKIE}=; path=/; max-age=0`;
+    loginDialog.current?.close();
+  }
 
   return (
     <form
@@ -71,6 +104,7 @@ export default function TripForm({
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
+        if (!signedIn) return askLogin(formData);
         startTransition(() => formAction(formData));
       }}
       className="flex flex-col"
@@ -143,9 +177,9 @@ export default function TripForm({
       <p className="text-sm" style={{ color: "var(--muted)" }}>
         한국 일반여권·관광 목적 전용
       </p>
-      {state.error && (
+      {(guestError ?? state.error) && (
         <p role="alert" className="text-base" style={errorText}>
-          {state.error}
+          {guestError ?? state.error}
         </p>
       )}
       <button
@@ -154,8 +188,38 @@ export default function TripForm({
         className={pending ? "" : primaryButtonClass}
         style={pending ? disabledButton : primaryButton}
       >
-        {pending ? "저장 중…" : "체크리스트 만들기"}
+        {pending ? "저장 중…" : "준비물 리스트 만들기"}
       </button>
+
+      {/* 로그인 안내: 로그인하면 방금 고른 값으로 바로 만들고, 닫으면 이 화면에 머문다 */}
+      <dialog
+        ref={loginDialog}
+        className="m-auto"
+        style={{
+          ...card,
+          color: "var(--ink)",
+          width: "calc(100% - var(--pad) * 2)",
+          maxWidth: 360,
+        }}
+        onClose={() => {
+          document.cookie = `${PENDING_TRIP_COOKIE}=; path=/; max-age=0`;
+        }}
+      >
+        <div className="flex flex-col" style={{ gap: "var(--gap)" }}>
+          <div className="flex flex-col" style={{ gap: 8 }}>
+            <p className="text-base" style={{ fontWeight: 600 }}>
+              준비물 리스트를 만들려면 로그인해 주세요
+            </p>
+            <p className="text-base">
+              구글로 로그인하면 방금 고른 내용으로 준비물 리스트를 바로 만들어 드려요.
+            </p>
+          </div>
+          <LoginButton failed={false} />
+          <button type="button" style={secondaryButton} onClick={closeLoginDialog}>
+            닫기
+          </button>
+        </div>
+      </dialog>
     </form>
   );
 }

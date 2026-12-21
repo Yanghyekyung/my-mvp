@@ -31,23 +31,23 @@ export default function MapPage({ params }: PageProps<"/trips/[id]/map">) {
   );
 }
 
-// 없는 체크리스트(없는 주소, 남의 것). 이 화면은 새 탭이라 "내 체크리스트"로 갈 수 있게 한다.
+// 없는 준비물 리스트(없는 주소, 남의 것). 이 화면은 새 탭이라 "내 준비물 리스트"로 갈 수 있게 한다.
 function Missing() {
   return (
     <NoticeBody
       back={false}
-      heading="없는 체크리스트"
+      heading="없는 준비물 리스트"
       action={
         <Link
           href="/trips"
           className={`block text-center ${primaryButtonClass}`}
           style={primaryButton}
         >
-          내 체크리스트
+          내 준비물 리스트
         </Link>
       }
     >
-      <p>찾을 수 없는 체크리스트입니다.</p>
+      <p>찾을 수 없는 준비물 리스트입니다.</p>
     </NoticeBody>
   );
 }
@@ -64,7 +64,7 @@ async function RiskMap({ id }: { id: string }) {
     .select("country_code, countries(name_ko)")
     .eq("id", id)
     .maybeSingle<{ country_code: string; countries: { name_ko: string } }>();
-  if (error) throw new Error("체크리스트를 불러오지 못했습니다.");
+  if (error) throw new Error("준비물 리스트를 불러오지 못했습니다.");
   if (!trip) return <Missing />;
 
   const { data: alerts, error: alertError } = await supabase
@@ -81,7 +81,7 @@ async function RiskMap({ id }: { id: string }) {
       <header className="flex flex-col" style={{ gap: 8 }}>
         <h1 style={title}>{name} 여행경보 지도</h1>
         <p className="text-sm" style={sub}>
-          이 탭을 닫으면 체크리스트로 돌아갑니다.
+          이 탭을 닫으면 준비물 리스트로 돌아갑니다.
         </p>
       </header>
       {alertError ? (

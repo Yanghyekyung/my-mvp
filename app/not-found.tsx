@@ -13,7 +13,7 @@ export default function NotFound() {
           className={`block text-center ${primaryButtonClass}`}
           style={primaryButton}
         >
-          내 체크리스트
+          내 준비물 리스트
         </Link>
       }
     >

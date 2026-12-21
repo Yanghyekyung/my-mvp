@@ -8,7 +8,7 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "여행 전 체크리스트",
+  title: "여행 전 준비물 리스트",
   description: "해외여행 전에 확인할 것과 챙길 것",
 };
 

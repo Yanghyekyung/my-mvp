@@ -118,7 +118,7 @@ export default async function RiskAlerts({
       />
     );
 
-  // 지역이 없는 예전 체크리스트와 경보 0건은 나누지 않는다.
+  // 지역이 없는 예전 준비물 리스트와 경보 0건은 나누지 않는다.
   const split =
     city && result.alerts.length > 0
       ? splitByRegion(countryCode, city, result.alerts)

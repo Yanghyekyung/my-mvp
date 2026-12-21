@@ -52,7 +52,7 @@ async function Trip({ id }: { id: string }) {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  // 남의 체크리스트는 RLS가 걸러서, 없는 주소와 똑같이 보인다.
+  // 남의 준비물 리스트는 RLS가 걸러서, 없는 주소와 똑같이 보인다.
   if (!UUID.test(id)) return <Missing />;
   const { data: trip, error } = await supabase
     .from("trips")
@@ -68,7 +68,7 @@ async function Trip({ id }: { id: string }) {
       countries: { name_ko: string };
       cities: { name_ko: string } | null;
     }>();
-  if (error) throw new Error("체크리스트를 불러오지 못했습니다.");
+  if (error) throw new Error("준비물 리스트를 불러오지 못했습니다.");
   if (!trip) return <Missing />;
 
   const { data: checks, error: checkError } = await supabase
@@ -97,7 +97,7 @@ async function Trip({ id }: { id: string }) {
     : hiddenKeys((infoKinds ?? []).map((row) => row.kind as string));
 
   return (
-    // key: 다른 체크리스트로 옮기면 체크 상태를 새로 시작한다.
+    // key: 다른 준비물 리스트로 옮기면 체크 상태를 새로 시작한다.
     <Checks
       key={id}
       tripId={id}
@@ -127,7 +127,7 @@ async function Trip({ id }: { id: string }) {
       </header>
       <LogReopen tripId={id} />
 
-      {/* 위험지역·날씨는 체크하는 항목이 아니라 먼저 읽는 정보라, 체크리스트 위에 둔다 */}
+      {/* 위험지역·날씨는 체크하는 항목이 아니라 먼저 읽는 정보라, 준비물 리스트 위에 둔다 */}
       <div className="flex flex-col" style={{ gap: "var(--gap)" }}>
         <TopCard>
           <Suspense fallback={<RowLoading>여행경보 불러오는 중…</RowLoading>}>
@@ -216,22 +216,22 @@ async function Trip({ id }: { id: string }) {
   );
 }
 
-// 없는 주소이거나 남의 체크리스트일 때. 어느 쪽인지는 알려 주지 않는다(RLS).
+// 없는 주소이거나 남의 준비물 리스트일 때. 어느 쪽인지는 알려 주지 않는다(RLS).
 function Missing() {
   return (
     <NoticeBody
-      heading="없는 체크리스트"
+      heading="없는 준비물 리스트"
       action={
         <Link
           href="/trips"
           className={`block text-center ${primaryButtonClass}`}
           style={primaryButton}
         >
-          내 체크리스트
+          내 준비물 리스트
         </Link>
       }
     >
-      <p>찾을 수 없는 체크리스트입니다. 내 체크리스트에서 다시 열어 주세요.</p>
+      <p>찾을 수 없는 준비물 리스트입니다. 내 준비물 리스트에서 다시 열어 주세요.</p>
     </NoticeBody>
   );
 }

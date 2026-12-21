@@ -13,7 +13,7 @@ export const PACKING_ITEMS = [
   { key: "clothes", label: "옷·신발" },
 ] as const;
 
-// 체크할 수 있는 항목 14개 (docs/slices.md "체크리스트 항목 이름").
+// 체크할 수 있는 항목 14개 (docs/slices.md "준비물 리스트 항목 이름").
 // 바꾸면 checks 표의 item_key 제약도 함께 바꾼다. (위험지역 risk·날씨 weather는 2026-12-19에
 // 체크하지 않는 정보가 되어 뺐다. DB 제약에는 남겨 두어 예전 기록을 지우지 않는다.)
 export const ITEM_KEYS: readonly string[] = [
@@ -122,7 +122,7 @@ export function forecastRange(departOn: string, returnOn: string, today: string)
   return from <= to ? { from, to } : null;
 }
 
-// 내가 직접 추가하는 항목 (2026-12-19, docs/slices.md S15). 체크리스트마다 따로 저장된다.
+// 내가 직접 추가하는 항목 (2026-12-19, docs/slices.md S15). 준비물 리스트마다 따로 저장된다.
 export const MAX_CUSTOM_ITEMS = 20;
 export const CUSTOM_LABEL_MAX = 50;
 

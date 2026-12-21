@@ -9,14 +9,14 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <Notice
       back={false}
-      heading="여행 전 체크리스트"
+      heading="여행 전 준비물 리스트"
       action={
         <Suspense fallback={<Loading />}>
           <LoginState searchParams={searchParams} />
         </Suspense>
       }
     >
-      <p>체크리스트를 만들고 보려면 로그인해 주세요.</p>
+      <p>준비물 리스트를 만들고 보려면 로그인해 주세요.</p>
     </Notice>
   );
 }

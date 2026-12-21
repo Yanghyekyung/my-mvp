@@ -3,6 +3,7 @@
 import { refresh, revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createTripFor, SAVE_FAILED } from "@/lib/createTrip";
 import { logEvent } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -15,8 +16,6 @@ import {
 
 export type TripFormState = { error: string | null };
 
-const SAVE_FAILED = "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-
 export async function createTrip(
   _previous: TripFormState,
   formData: FormData,
@@ -25,54 +24,21 @@ export async function createTrip(
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  const countryCode = String(formData.get("country_code") ?? "");
-  const cityId = String(formData.get("city_id") ?? "");
-  const departOn = String(formData.get("depart_on") ?? "");
-  const returnOn = String(formData.get("return_on") ?? "");
+  const result = await createTripFor(supabase, {
+    countryCode: String(formData.get("country_code") ?? ""),
+    cityId: String(formData.get("city_id") ?? ""),
+    departOn: String(formData.get("depart_on") ?? ""),
+    returnOn: String(formData.get("return_on") ?? ""),
+  });
+  if ("error" in result) return { error: result.error };
 
-  if (!countryCode) return { error: "목적지를 골라 주세요." };
-  const dateError = checkDates(departOn, returnOn, todayInKorea());
-  if (dateError) return { error: dateError };
-
-  // 목록(countries 표)에 있는 나라만 받는다.
-  const { data: country, error: countryError } = await supabase
-    .from("countries")
-    .select("code")
-    .eq("code", countryCode)
-    .maybeSingle();
-  if (countryError) return { error: SAVE_FAILED };
-  if (!country) return { error: "목적지를 골라 주세요." };
-
-  // 지역 목록이 있는 나라는 그 나라의 지역을 골라야 한다.
-  const { data: cities, error: cityError } = await supabase
-    .from("cities")
-    .select("id")
-    .eq("country_code", countryCode);
-  if (cityError) return { error: SAVE_FAILED };
-  if (cities.length > 0 && !cities.some((city) => String(city.id) === cityId))
-    return { error: "지역을 골라 주세요." };
-
-  // user_id는 DB가 로그인한 사용자로 채운다.
-  const { data: trip, error } = await supabase
-    .from("trips")
-    .insert({
-      country_code: countryCode,
-      city_id: cities.length > 0 ? Number(cityId) : null,
-      depart_on: departOn,
-      return_on: returnOn,
-    })
-    .select("id")
-    .single();
-  if (error) return { error: SAVE_FAILED };
-
-  await logEvent(supabase, trip.id, "create");
   // 바로 이어지는 첫 화면은 "다시 열기"로 세지 않는다 (LogReopen.tsx).
-  (await cookies()).set("new_trip", trip.id, { maxAge: 60, path: "/" });
-  redirect(`/trips/${trip.id}`);
+  (await cookies()).set("new_trip", result.id, { maxAge: 60, path: "/" });
+  redirect(`/trips/${result.id}`);
 }
 
 // 날짜만 고친다. 검사는 만들 때와 같되, 지난 출발일은 그대로 둘 수 있다.
-// 남의 체크리스트는 RLS가 막는다.
+// 남의 준비물 리스트는 RLS가 막는다.
 export async function updateDates(
   tripId: string,
   departOn: string,
@@ -120,7 +86,7 @@ export async function setCheck(
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims || !ITEM_KEYS.includes(itemKey)) return { ok: false };
 
-  // 남의 체크리스트는 RLS가 막는다.
+  // 남의 준비물 리스트는 RLS가 막는다.
   const { error } = checked
     ? await supabase
         .from("checks")
@@ -140,7 +106,7 @@ export async function setCheck(
 
 export type CustomItem = { id: string; label: string; checked: boolean };
 
-// 내가 직접 추가하는 항목. 남의 체크리스트는 RLS가 막는다.
+// 내가 직접 추가하는 항목. 남의 준비물 리스트는 RLS가 막는다.
 export async function addCustomItem(
   tripId: string,
   rawLabel: string,
@@ -223,7 +189,7 @@ export async function deleteCustomItem(id: string): Promise<{ ok: boolean }> {
 export async function logReopen(tripId: string) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  // 남의 체크리스트는 RLS가 막는다.
+  // 남의 준비물 리스트는 RLS가 막는다.
   if (auth?.claims) await logEvent(supabase, tripId, "reopen");
 }
 
@@ -235,7 +201,7 @@ export async function logSourceClick(tripId: string, itemKey: string) {
     await logEvent(supabase, tripId, "source_click", itemKey);
 }
 
-// 체크 기록은 DB가 함께 지운다. 남의 체크리스트는 RLS가 막는다.
+// 체크 기록은 DB가 함께 지운다. 남의 준비물 리스트는 RLS가 막는다.
 export async function deleteTrip(tripId: string): Promise<{ ok: boolean }> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();

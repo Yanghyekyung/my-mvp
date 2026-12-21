@@ -8,7 +8,7 @@ import {
   primaryButtonClass,
 } from "./_ui/tokens";
 
-// 화면을 그리다 예상하지 못한 오류가 났을 때 (예: 체크리스트를 읽지 못함).
+// 화면을 그리다 예상하지 못한 오류가 났을 때 (예: 준비물 리스트를 읽지 못함).
 // Next 기본의 영어 오류 화면 대신 다른 화면과 같은 모양으로 알린다.
 export default function ErrorScreen({
   error,

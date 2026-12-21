@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인하지 않아도 열 수 있는 주소
 // `/`는 로그아웃한 사람에게 랜딩이다. 로그인한 사람의 `/`는 아래에서 `/home`(메인)으로 넘긴다.
-const PUBLIC_PATHS = ["/", "/intro", "/login", "/auth/callback"];
+// `/trips/new`(만들기 화면)는 로그인 전에도 열린다. "만들기"를 누를 때 로그인을 안내한다 (2026-12-21).
+const PUBLIC_PATHS = ["/", "/intro", "/trips/new", "/login", "/auth/callback"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

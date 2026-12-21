@@ -27,7 +27,7 @@ export default function TripsPage() {
           <Link href="/" className="text-sm underline" style={sub}>
             처음으로
           </Link>
-          <h1 style={title}>내 체크리스트</h1>
+          <h1 style={title}>내 준비물 리스트</h1>
         </header>
         <Refresh />
         <Link
@@ -35,7 +35,7 @@ export default function TripsPage() {
           className={`block text-center ${primaryButtonClass}`}
           style={primaryButton}
         >
-          새 체크리스트 만들기
+          새 준비물 리스트 만들기
         </Link>
         <Suspense fallback={<Loading />}>
           <Trips />
@@ -81,7 +81,7 @@ async function Trips() {
     // 메인 `/`와 같은 안내 문구 (docs/design.md "목록 화면")
     return (
       <p className="text-base">
-        아직 만든 체크리스트가 없어요. 첫 체크리스트를 만들어 보세요. 목적지와
+        아직 만든 준비물 리스트가 없어요. 첫 준비물 리스트를 만들어 보세요. 목적지와
         날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
       </p>
     );

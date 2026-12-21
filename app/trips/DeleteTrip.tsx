@@ -69,7 +69,7 @@ export default function DeleteTrip({
         onCancel={(event) => deleting && event.preventDefault()}
       >
         <p className="text-base" style={{ fontWeight: 600 }}>
-          {name} 체크리스트를 삭제할까요?
+          {name} 준비물 리스트를 삭제할까요?
         </p>
         <p className="text-sm" style={{ ...sub, marginTop: 8 }}>
           체크한 기록도 함께 지워지고 되돌릴 수 없습니다.

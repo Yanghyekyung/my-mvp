@@ -5,7 +5,7 @@ import { fetchForecast, fetchPastAverage } from "@/lib/weather";
 import { errorText, sub } from "@/app/_ui/tokens";
 import { InfoRow } from "./ui";
 
-// 고른 지역의 이름과 좌표. 지역이 없는 체크리스트는 나라의 대표 도시를 쓴다.
+// 고른 지역의 이름과 좌표. 지역이 없는 준비물 리스트는 나라의 대표 도시를 쓴다.
 async function findPlace(countryCode: string, cityId: number | null) {
   const supabase = await createClient();
   const { data, error } = cityId

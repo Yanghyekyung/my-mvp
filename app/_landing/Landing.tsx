@@ -7,19 +7,19 @@ import {
   title,
 } from "@/app/_ui/tokens";
 import Phone from "./Phone";
-import { MockAlerts, MockCheck, MockCreate } from "./mock";
+import { MockAlerts, MockCreate, MockCustom } from "./mock";
 
 // 처음 들어오는 사람을 위한 랜딩(로그아웃 상태의 `/`). docs/design.md "랜딩" 참고.
 // 구성: 첫 화면(이름) → 핵심 기능 3개 → 맨 아래 시작하기. (2026-12-21 메이커가 설명 문구와 위쪽 시작하기를 뺐다)
-// 기능 순서는 docs/slices.md·04_prd.md의 핵심 흐름 1(체크리스트를 연다) → 2(체크한다)를 따른다.
+// 기능 순서는 docs/slices.md·04_prd.md의 핵심 흐름 1(준비물 리스트를 연다) → 2(체크한다)를 따른다.
 
 const features = [
   {
-    // 흐름 1 · S2: 나라·지역·날짜를 정해 체크리스트를 연다
+    // 흐름 1 · S2: 나라·지역·날짜를 정해 준비물 리스트를 연다
     title: "여행지에 맞는 준비물 리스트를 작성해 드려요",
     lines: [
       "나라·지역·여행기간을 고르고 만들기를 누르세요.",
-      "여행경보·날씨·입국 절차·준비물이 담긴 체크리스트가 바로 열려요.",
+      "여행경보·날씨·입국 절차·준비물이 담긴 리스트가 바로 열려요.",
     ],
     mock: <MockCreate />,
   },
@@ -33,20 +33,21 @@ const features = [
     mock: <MockAlerts />,
   },
   {
-    // 흐름 2 · S10·S11: 체크하고 내 목록에서 다시 연다
+    // S15: 직접 추가·삭제 (2026-12-21 메이커가 목업을 체크 장면에서 추가·삭제 장면으로 바꿨다)
     title: "여행을 위한 준비물을 하나씩 체크해 보세요",
     lines: [
-      "여행 지역별 체크리스트뿐 아니라 내가 챙겨야 할 준비물을 자유롭게 추가하고 삭제할 수 있어요.",
+      "여행 지역별 준비물 리스트뿐 아니라 내가 챙겨야 할 준비물을 자유롭게 추가하고 삭제할 수 있어요.",
     ],
-    mock: <MockCheck />,
+    mock: <MockCustom />,
   },
 ];
 
-// 시작하기 → 구글 로그인(D1). 가입 폼·이메일 입력은 두지 않는다.
+// 시작하기 → 만들기 화면(/trips/new). 로그인은 거기서 "만들기"를 누를 때 안내한다 (2026-12-21).
+// 가입 폼·이메일 입력은 두지 않는다.
 function StartButton() {
   return (
     <Link
-      href="/login"
+      href="/trips/new"
       className={`inline-flex w-full items-center justify-center text-center sm:w-auto ${primaryButtonClass}`}
       style={{ ...primaryButton, minWidth: 200 }}
     >

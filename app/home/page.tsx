@@ -67,7 +67,7 @@ async function Account() {
     <>
       <section className="flex flex-col" style={{ gap: "var(--gap)" }}>
         <div className="flex items-center justify-between">
-          <h1 style={title}>내 체크리스트</h1>
+          <h1 style={title}>내 준비물 리스트</h1>
           {hasTrips && (
             <Link
               href="/trips"
@@ -104,11 +104,11 @@ async function Account() {
         ) : tripsError ? (
           // 못 읽은 것을 "없습니다"로 보이게 하지 않는다.
           <p role="alert" className="text-base" style={errorText}>
-            내 체크리스트를 불러오지 못했습니다. 새로고침해 주세요.
+            내 준비물 리스트를 불러오지 못했습니다. 새로고침해 주세요.
           </p>
         ) : (
           <p className="text-base">
-            아직 만든 체크리스트가 없어요. 첫 체크리스트를 만들어 보세요. 목적지와
+            아직 만든 준비물 리스트가 없어요. 첫 준비물 리스트를 만들어 보세요. 목적지와
             날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
           </p>
         )}
@@ -118,7 +118,7 @@ async function Account() {
       <Link href="/trips/new" className={`block text-center ${primaryButtonClass}`}
         style={primaryButton}
       >
-        새 체크리스트 만들기
+        새 준비물 리스트 만들기
       </Link>
 
       <footer

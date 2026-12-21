@@ -253,7 +253,7 @@ function ProgressBar({ width, name }: { width: string; name?: string }) {
 
 const T = STEP;
 
-/* ───────── 목업 1: 나라·지역·여행기간을 고르고 체크리스트 만들기 ───────── */
+/* ───────── 목업 1: 나라·지역·여행기간을 고르고 준비물 리스트 만들기 ───────── */
 
 const m1Css =
   track("m1-form", "opacity", [[0, 1], [3.1, 1], [3.4, 0], [5.3, 0], [5.6, 1]]) +
@@ -304,14 +304,14 @@ export function MockCreate() {
   return (
     <>
       <style>{m1Css}</style>
-      {/* 결과: 열린 체크리스트 (맨 아래 깔린다) */}
+      {/* 결과: 열린 준비물 리스트 (맨 아래 깔린다) */}
       <Layer opacity={1} name="m1-result">
         <ChecklistTop place="일본 · 도쿄" />
       </Layer>
       <Layer opacity={0} name="m1-form">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <BackLink />
-          <div style={title}>새 체크리스트</div>
+          <div style={title}>새 준비물 리스트</div>
           <p style={bodyText}>
             목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
           </p>
@@ -375,7 +375,7 @@ export function MockCreate() {
               fontWeight: 500,
             })}
           >
-            체크리스트 만들기
+            준비물 리스트 만들기
             <Dot name="m1-tap-button" left="55%" />
           </div>
         </div>
@@ -384,7 +384,7 @@ export function MockCreate() {
   );
 }
 
-// 열린 체크리스트의 위쪽: 제목 · 날짜 · 여행경보·날씨 카드 · 진행 숫자
+// 열린 준비물 리스트의 위쪽: 제목 · 날짜 · 여행경보·날씨 카드 · 진행 숫자
 function ChecklistTop({ place }: { place: string }) {
   return (
     <>
@@ -538,7 +538,7 @@ const m4Css =
   tap("m4-tap1", 0.6) +
   tap("m4-tap2", 2.7);
 
-// 열린 체크리스트의 여행경보·날씨 카드 (app/trips/[id]/RiskAlerts.tsx·Weather.tsx와 같은 모양).
+// 열린 준비물 리스트의 여행경보·날씨 카드 (app/trips/[id]/RiskAlerts.tsx·Weather.tsx와 같은 모양).
 // 글은 앱이 늘 보여 주는 문구만 쓴다. 단계와 기온은 예시다.
 function InfoCard({
   name,
@@ -631,7 +631,166 @@ export function MockAlerts() {
   );
 }
 
-/* ───────── 목업 3: 체크하고 확인을 누르면 내 목록에 남는다 ───────── */
+/* ───────── 목업 3: 직접 준비물을 추가하고 삭제하기 ───────── */
+
+const m5Css =
+  // 0.5초 "추가" 누름 → 창이 열림 → 1.45초에 "우산" 입력 → 2.3초 "추가" 누름 → 창 닫히고 줄이 생김
+  // → 4.0초 ✕ 누름 → 줄이 사라짐. 5.6초에 처음으로.
+  track("m5-dialog", "opacity", [[0, 0], [0.65, 0], [0.65 + T, 1], [2.55, 1], [2.55 + T, 0], [5.6, 0]]) +
+  track("m5-ph", "opacity", [[0, 1], [1.45, 1], [1.45 + T, 0], [2.85, 0], [2.85 + T, 1], [5.6, 1]]) +
+  track("m5-typed", "opacity", [[0, 0], [1.45, 0], [1.45 + T, 1], [2.85, 1], [2.85 + T, 0], [5.6, 0]]) +
+  track("m5-row", "grid-template-rows", [[0, "0fr"], [2.55, "0fr"], [2.55 + T, "1fr"], [4.15, "1fr"], [4.15 + T, "0fr"], [5.6, "0fr"]]) +
+  tap("m5-tap-add", 0.5) +
+  tap("m5-tap-ok", 2.3) +
+  tap("m5-tap-del", 4.0);
+
+// 직접 추가한 줄 (app/trips/[id]/CustomItems.tsx와 같은 모양): 체크 칸 · 이름 · 수정 · 지우기
+function CustomRow({ label }: { label: string }) {
+  const iconButton = {
+    position: "relative",
+    display: "flex",
+    width: 48,
+    height: 48,
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    color: "var(--muted)",
+  } as const;
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "8px 0",
+        borderTop: "1px solid var(--hairline)",
+      }}
+    >
+      <span style={{ display: "flex", padding: 12, margin: -12 }}>
+        <Box />
+      </span>
+      <span style={{ ...bodyText, flex: 1 }}>{label}</span>
+      <span style={{ ...iconButton, marginRight: -20 }}>
+        <Icon name="edit" />
+      </span>
+      <span style={{ ...iconButton, marginRight: -12 }}>
+        <Icon name="close" />
+        <Dot name="m5-tap-del" left={4} />
+      </span>
+    </div>
+  );
+}
+
+export function MockCustom() {
+  return (
+    <>
+      <style>{m5Css}</style>
+      <Layer opacity={1} gap={16}>
+        {/* "기본 준비물" 제목 + 오른쪽 "추가" 버튼 */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div style={heading}>기본 준비물</div>
+          <span
+            style={{
+              position: "relative",
+              minHeight: 40,
+              boxSizing: "border-box",
+              padding: "7px 15px",
+              display: "grid",
+              placeItems: "center",
+              borderRadius: "var(--radius-button)",
+              border: "1px solid var(--ink)",
+              background: "#FFFFFF",
+              fontSize: 14,
+              fontWeight: 500,
+              lineHeight: 1.25,
+            }}
+          >
+            추가
+            <Dot name="m5-tap-add" left={11} />
+          </span>
+        </div>
+        <div style={{ ...card, padding: "8px 24px" }}>
+          <Row first name="해외 결제되는 카드" box={<Box />} />
+          <Row name="현금" box={<Box />} />
+          <Row name="휴대폰 충전기·보조배터리" box={<Box />} />
+          {/* 직접 추가한 줄: 줄 높이가 0fr → 1fr로 열렸다가 닫힌다 */}
+          <div {...anim("m5-row", { display: "grid", gridTemplateRows: "1fr" })}>
+            <div style={{ overflow: "hidden", minHeight: 0 }}>
+              <CustomRow label="우산" />
+            </div>
+          </div>
+        </div>
+        {/* "챙길 것 추가" 창: 뒤는 검정 50% */}
+        <div
+          {...anim("m5-dialog", {
+            position: "absolute",
+            inset: 0,
+            background: "rgba(0,0,0,0.5)",
+            display: "grid",
+            placeItems: "center",
+            padding: "0 24px",
+            opacity: 0,
+          })}
+        >
+          <div
+            style={{
+              ...card,
+              boxSizing: "border-box",
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              gap: 24,
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span style={{ ...bodyText, fontWeight: 600 }}>챙길 것 추가</span>
+              <div style={{ ...fieldBox, display: "grid" }}>
+                <div style={{ ...fieldLayer, ...muteSoft }}>예: 우산</div>
+                <div {...anim("m5-ph", { ...fieldLayer, ...muteSoft, opacity: 1 })}>예: 우산</div>
+                <div {...anim("m5-typed", { ...fieldLayer, opacity: 0 })}>우산</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <span
+                style={{
+                  minHeight: 48,
+                  boxSizing: "border-box",
+                  padding: "13px 23px",
+                  borderRadius: "var(--radius-button)",
+                  border: "1px solid var(--ink)",
+                  background: "#FFFFFF",
+                  fontSize: 16,
+                  fontWeight: 500,
+                  lineHeight: 1.25,
+                }}
+              >
+                취소
+              </span>
+              <span
+                style={{
+                  position: "relative",
+                  minHeight: 48,
+                  boxSizing: "border-box",
+                  padding: "14px 24px",
+                  borderRadius: "var(--radius-button)",
+                  background: "var(--primary)",
+                  fontSize: 16,
+                  fontWeight: 500,
+                  lineHeight: 1.25,
+                }}
+              >
+                추가
+                <Dot name="m5-tap-ok" left={12} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </Layer>
+    </>
+  );
+}
+
+/* ───────── 목업 3(이전): 체크하고 확인을 누르면 내 목록에 남는다 ───────── */
 
 export const M3_SCROLL = 330;
 
@@ -667,7 +826,7 @@ export function MockCheck() {
       <Layer opacity={1} name="m3-list">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <BackLink />
-          <div style={title}>내 체크리스트</div>
+          <div style={title}>내 준비물 리스트</div>
         </header>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
           <div
@@ -681,7 +840,7 @@ export function MockCheck() {
               fontWeight: 500,
             }}
           >
-            새 체크리스트 만들기
+            새 준비물 리스트 만들기
           </div>
           <TripCard place="일본 · 도쿄" date="2026-12-24" done={2} />
           <TripCard place="베트남 · 다낭" date="2027-02-10" done={0} />
