@@ -112,16 +112,10 @@ const rowLine = {
   borderColor: "var(--hairline)",
 } as const;
 
-// 화면 위쪽에 두는 정보 카드 1장 (체크 칸 없는 InfoRow를 담는다)
+// 화면 위쪽에 두는 정보 묶음 1개 (체크 칸 없는 InfoRow를 담는다).
+// 2026-12-21에 메이커가 "여행경보, 날씨는 카드에 넣지 말고"라고 해서 테두리·바탕 없이 그대로 둔다.
 export function TopCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="flex flex-col"
-      style={{ ...card, paddingTop: 8, paddingBottom: 8 }}
-    >
-      {children}
-    </div>
-  );
+  return <div className="flex flex-col">{children}</div>;
 }
 
 // 불러오는 중 / 못 읽음 같은, 체크 칸이 없는 한 줄
@@ -187,7 +181,11 @@ export function InfoRow({
       )}
       <div className="flex flex-1 flex-col" style={{ gap: 8 }}>
         <span className="flex items-center" style={{ gap: 8 }}>
-          <span className="text-base" style={bold}>
+          {/* 체크 칸이 없는 위쪽 정보(여행경보·날씨)는 "나라별 준비물" 같은 섹션 제목과 같은 크기(20px 600)다 (2026-12-21, 메이커) */}
+          <span
+            className={itemKey ? "text-base" : undefined}
+            style={itemKey ? bold : heading}
+          >
             {name}
           </span>
           {nameAddon}

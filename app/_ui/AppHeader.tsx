@@ -5,13 +5,13 @@ import { HomeLink } from "./HomeLink";
 // "좌측에는 < 버튼 우측에는 홈 아이콘", "센터에는 헤더명"):
 // 왼쪽에 뒤로 가기 "<", 가운데에 헤더명(화면 이름), 오른쪽에 홈 아이콘(`/`).
 // 헤더와 본문 사이 간격은 40px(2026-12-21, 메이커). 소개·로그인 화면에는 두지 않는다. 헤더명은 화면마다 짧게 붙인다(제목 h1과는 따로).
-export function AppHeader({ name }: { name: string }) {
+// gap: 헤더와 본문(제목·이미지) 사이 간격(px). 기본 40, 위 header의 간격 8px을 빼고 아래 여백으로 준다.
+export function AppHeader({ name, gap = 40 }: { name: string; gap?: number }) {
   return (
     <nav
       aria-label="바로가기"
       className="grid items-center"
-      // 헤더와 본문(제목) 사이는 40px: 위 header의 간격 8px + 아래 여백 32px
-      style={{ gridTemplateColumns: "1fr auto 1fr", marginBottom: 32 }}
+      style={{ gridTemplateColumns: "1fr auto 1fr", marginBottom: gap - 8 }}
     >
       <span className="justify-self-start">
         <BackButton />

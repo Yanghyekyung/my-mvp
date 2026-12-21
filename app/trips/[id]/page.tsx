@@ -22,6 +22,7 @@ import Entry from "./Entry";
 import RiskAlerts from "./RiskAlerts";
 import { primaryButton, primaryButtonClass, title } from "@/app/_ui/tokens";
 import { NoticeBody } from "@/app/_ui/Notice";
+import { COUNTRY_IMAGES } from "@/lib/countryImages";
 import { Loading } from "@/app/_ui/Loading";
 import { AppHeader } from "@/app/_ui/AppHeader";
 import {
@@ -93,6 +94,14 @@ async function Trip({ id }: { id: string }) {
     .select("kind")
     .eq("country_code", trip.country_code)
     .in("kind", [...HIDE_WITHOUT_INFO]);
+  const image = COUNTRY_IMAGES[trip.country_code];
+  const editDates = (
+    <EditDates
+      tripId={id}
+      departOn={trip.depart_on}
+      returnOn={trip.return_on}
+    />
+  );
   const hidden = infoError
     ? []
     : hiddenKeys((infoKinds ?? []).map((row) => row.kind as string));
@@ -106,23 +115,42 @@ async function Trip({ id }: { id: string }) {
       initialCustom={custom ?? []}
       hidden={hidden}
     >
-      <header className="flex flex-col" style={{ gap: 8 }}>
-        <AppHeader name="준비물 리스트" />
-        <h1 style={title}>
-          {trip.countries.name_ko}
-          {trip.cities && ` · ${trip.cities.name_ko}`}
-        </h1>
-        <p className="text-base">
-          {trip.depart_on} ~ {trip.return_on} · 체류{" "}
-          {stayDays(trip.depart_on, trip.return_on)}일
-        </p>
-        <div style={{ marginTop: "var(--gap)" }}>
-          <EditDates
-            tripId={id}
-            departOn={trip.depart_on}
-            returnOn={trip.return_on}
-          />
+      {/* 이미지가 있으면 이미지와 "여행경보" 글자 사이는 40px: 화면 틀의 간격 64px에서 40px를 줄이고 첫 줄 위 여백 16px이 더해진다 (2026-12-21, 메이커) */}
+      <header
+        className="flex flex-col"
+        style={{ gap: 8, marginBottom: image ? -40 : 0 }}
+      >
+        <AppHeader name="준비물 리스트" gap={image ? 20 : 40} />
+        {/* 대표 이미지가 있는 나라는 제목·날짜 뒤에 이미지를 깔고 글자를 흰색으로 한다 */}
+        <div
+          className="flex flex-col justify-end"
+          style={
+            image
+              ? {
+                  gap: 8,
+                  minHeight: 280,
+                  padding: 24,
+                  borderRadius: "var(--radius-card)",
+                  color: "#fff",
+                  backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.15)), url(${image.src})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : { gap: 8 }
+          }
+        >
+          <h1 style={title}>
+            {trip.countries.name_ko}
+            {trip.cities && ` · ${trip.cities.name_ko}`}
+          </h1>
+          <p className="text-base">
+            {trip.depart_on} ~ {trip.return_on} · 체류{" "}
+            {stayDays(trip.depart_on, trip.return_on)}일
+          </p>
+          {/* 이미지가 있으면 "날짜 수정"도 날짜 밑, 사진 위에 둔다 (2026-12-21, 메이커) */}
+          {image && editDates}
         </div>
+        {!image && <div style={{ marginTop: "var(--gap)" }}>{editDates}</div>}
       </header>
       <LogReopen tripId={id} />
 

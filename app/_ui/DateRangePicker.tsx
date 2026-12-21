@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useImperativeHandle, useRef, useState } from "react";
 import { Icon } from "@/app/_ui/Icon";
 import { sub } from "@/app/_ui/tokens";
 import { todayInKorea } from "@/lib/trip";
@@ -32,6 +32,9 @@ export function DateRangePicker({
   allow,
   fieldClass,
   fieldStyle,
+  hideField = false,
+  onComplete,
+  ref,
 }: {
   label: string;
   nameStart: string;
@@ -44,6 +47,11 @@ export function DateRangePicker({
   allow?: string;
   fieldClass: string;
   fieldStyle: React.CSSProperties;
+  // 칸 없이 달력 창만 쓴다. 밖에서 ref.open()으로 연다 (2026-12-21, "날짜 수정"이 달력 팝업으로 바로 열린다)
+  hideField?: boolean;
+  // 귀국일까지 골라 창이 닫힐 때 부른다
+  onComplete?: (start: string, end: string) => void;
+  ref?: React.Ref<{ open: (from?: string) => void }>;
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -52,11 +60,12 @@ export function DateRangePicker({
   const [stage, setStage] = useState<"start" | "end">("start");
   const [view, setView] = useState(() => parse(start || min || today));
 
-  function open() {
+  function open(from?: string) {
     setStage("start");
-    setView({ ...parse(start || min || today), d: 1 });
+    setView({ ...parse(from || start || min || today), d: 1 });
     dialog.current?.showModal();
   }
+  useImperativeHandle(ref, () => ({ open }));
 
   function pick(date: string) {
     if (stage === "start" || date < start) {
@@ -67,6 +76,7 @@ export function DateRangePicker({
     }
     onChange(start, date);
     dialog.current?.close();
+    onComplete?.(start, date);
   }
 
   function move(step: number) {
@@ -87,35 +97,39 @@ export function DateRangePicker({
 
   return (
     <div className="flex flex-col" style={{ gap: 8 }}>
-      <label
-        htmlFor={id}
-        className="text-sm"
-        style={{ fontWeight: 500, color: "var(--muted)" }}
-      >
-        {label}
-      </label>
-      <input type="hidden" name={nameStart} value={start} />
-      <input type="hidden" name={nameEnd} value={end} />
-      <button
-        id={id}
-        type="button"
-        aria-haspopup="dialog"
-        className={`${fieldClass} relative flex items-center text-left`}
-        style={fieldStyle}
-        onClick={open}
-      >
-        <span style={{ color: start ? "var(--ink)" : "var(--muted)" }}>
-          {start
-            ? `${show(start)} ~${end ? ` ${show(end)}` : ""}`
-            : "여행기간을 선택해 주세요."}
-        </span>
-        <span
-          className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2"
-          style={{ color: "var(--ink)" }}
-        >
-          <Icon name="calendar_today" />
-        </span>
-      </button>
+      {!hideField && (
+        <>
+          <label
+            htmlFor={id}
+            className="text-sm"
+            style={{ fontWeight: 500, color: "var(--muted)" }}
+          >
+            {label}
+          </label>
+          <input type="hidden" name={nameStart} value={start} />
+          <input type="hidden" name={nameEnd} value={end} />
+          <button
+            id={id}
+            type="button"
+            aria-haspopup="dialog"
+            className={`${fieldClass} relative flex items-center text-left`}
+            style={fieldStyle}
+            onClick={() => open()}
+          >
+            <span style={{ color: start ? "var(--ink)" : "var(--muted)" }}>
+              {start
+                ? `${show(start)} ~${end ? ` ${show(end)}` : ""}`
+                : "여행기간을 선택해 주세요."}
+            </span>
+            <span
+              className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2"
+              style={{ color: "var(--ink)" }}
+            >
+              <Icon name="calendar_today" />
+            </span>
+          </button>
+        </>
+      )}
       <dialog
         ref={dialog}
         aria-label={`${label} 고르기`}
