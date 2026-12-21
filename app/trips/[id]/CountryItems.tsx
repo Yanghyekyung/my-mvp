@@ -15,8 +15,10 @@ const KINDS = [
 // 세 줄(변환 플러그, 의약품 반입, 음식 반입)을 형제로 돌려준다.
 export default async function CountryItems({
   countryCode,
+  countryName,
 }: {
   countryCode: string;
+  countryName: string;
 }) {
   await io();
   const supabase = await createClient();
@@ -45,7 +47,7 @@ export default async function CountryItems({
           key={kind}
           itemKey={kind}
           name={title}
-          headline="공식 안내를 확인하지 못했습니다"
+          headline={`${countryName} 지역은 서비스 준비중이에요`}
         />
       );
     const unclear = !judgeEntry(found, 0).confirmed;

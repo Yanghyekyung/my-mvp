@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { card, sub } from "@/app/_ui/tokens";
 
-// 표 한 줄: 왼쪽 이름·출발일, 오른쪽 "15개 중 n개 확인", 아래 진행 막대.
+// 표 한 줄: 왼쪽 이름·출발일, 오른쪽 "15개 중 n개 준비완료", 아래 진행 막대.
 // 진행 막대: 채움 --ink, 바탕 --track, 높이 8px, 모서리 4px (design.md)
 export default function TripRow({
   id,
@@ -36,7 +36,7 @@ export default function TripRow({
           </span>
         </span>
         <span className="text-base">
-          {total}개 중 {done}개 확인
+          {total}개 중 {done}개 준비완료
         </span>
       </span>
       <span

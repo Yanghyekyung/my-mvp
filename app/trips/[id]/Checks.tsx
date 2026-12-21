@@ -21,7 +21,7 @@ type State = {
 
 const Context = createContext<State | null>(null);
 
-// 체크 상태를 한곳에 두어, 항목과 "n개 확인"이 같은 값을 본다.
+// 체크 상태를 한곳에 두어, 항목과 "n개 준비완료"이 같은 값을 본다.
 export function Checks({
   tripId,
   initial,
@@ -63,7 +63,7 @@ export function useCustomItems() {
   return { custom, setCustom, ready: checked !== null };
 }
 
-// "n개 중 n개 확인" + 진행 막대 (docs/design.md "진행 막대")
+// "n개 중 n개 준비완료" + 진행 막대 (docs/design.md "진행 막대")
 export function CheckProgress() {
   const { checked, custom, hidden } = useContext(Context)!;
   const keys = countedKeys(hidden);
@@ -80,7 +80,7 @@ export function CheckProgress() {
   return (
     <>
       <p className="text-base">
-        {total}개 중 {done}개 확인
+        {total}개 중 {done}개 준비완료
       </p>
       <div
         role="progressbar"

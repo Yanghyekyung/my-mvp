@@ -191,7 +191,10 @@ async function Trip({ id }: { id: string }) {
 
       <Group name="나라별 준비물">
         <Suspense fallback={<RowLoading>나라별 준비물 불러오는 중…</RowLoading>}>
-          <CountryItems countryCode={trip.country_code} />
+          <CountryItems
+            countryCode={trip.country_code}
+            countryName={trip.countries.name_ko}
+          />
         </Suspense>
       </Group>
 

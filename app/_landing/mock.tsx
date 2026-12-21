@@ -211,7 +211,7 @@ function TripCard({ place, date, done }: { place: string; date: string; done: nu
           <span style={{ ...bodyText, ...bold }}>{place}</span>
           <span style={{ ...smallText, ...sub }}>출발일 {date}</span>
         </span>
-        <span style={bodyText}>14개 중 {done}개 확인</span>
+        <span style={bodyText}>14개 중 {done}개 준비완료</span>
       </div>
       <ProgressBar width={`${(done / 14) * 100}%`} />
     </div>
@@ -379,7 +379,7 @@ function ChecklistTop({ place }: { place: string }) {
         />
         <TopCard name="날씨" headline="평균 최고 10.5°C · 최저 3.2°C" />
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
-          <p style={bodyText}>14개 중 0개 확인</p>
+          <p style={bodyText}>14개 중 0개 준비완료</p>
           <ProgressBar width="0%" />
         </div>
       </div>
@@ -823,9 +823,9 @@ export function MockCheck() {
         <div {...anim("m3-scroll", { display: "flex", flexDirection: "column", gap: 32 })}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <span style={stack}>
-              <span {...anim("m3-p0", { ...cell, ...bodyText, opacity: 0 })}>14개 중 0개 확인</span>
-              <span {...anim("m3-p1", { ...cell, ...bodyText, opacity: 0 })}>14개 중 1개 확인</span>
-              <span {...anim("m3-p2", { ...cell, ...bodyText, opacity: 1 })}>14개 중 2개 확인</span>
+              <span {...anim("m3-p0", { ...cell, ...bodyText, opacity: 0 })}>14개 중 0개 준비완료</span>
+              <span {...anim("m3-p1", { ...cell, ...bodyText, opacity: 0 })}>14개 중 1개 준비완료</span>
+              <span {...anim("m3-p2", { ...cell, ...bodyText, opacity: 1 })}>14개 중 2개 준비완료</span>
             </span>
             <ProgressBar width="14.29%" name="m3-bar" />
           </div>
