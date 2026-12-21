@@ -258,14 +258,12 @@ const T = STEP;
 const m1Css =
   track("m1-form", "opacity", [[0, 1], [3.1, 1], [3.4, 0], [5.3, 0], [5.6, 1]]) +
   track("m1-result", "opacity", [[0, 0], [3.1, 0], [3.4, 1], [5.3, 1], [5.6, 0]]) +
-  // 값이 채워지는 순서: 나라 0.5초에 누름 → 지역 1.3초 → 여행기간 2.1초 → 만들기 2.9초
+  // 값이 채워지는 순서: 여행지 0.5초에 누름 → 여행기간 1.7초 → 만들기 2.9초
+  // (앱에서는 여행지를 누르면 나라·지역 창이 뜨지만, 목업은 칸이 채워지는 것만 보여 준다)
   track("m1-country", "opacity", [[0, 0], [0.65, 0], [0.65 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
-  track("m1-region-off", "opacity", [[0, 1], [0.65, 1], [0.65 + T, 0], [3.6, 0], [3.6 + T, 1]]) +
-  track("m1-region", "opacity", [[0, 0], [1.45, 0], [1.45 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
-  track("m1-dates", "opacity", [[0, 0], [2.25, 0], [2.25 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
+  track("m1-dates", "opacity", [[0, 0], [1.85, 0], [1.85 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
   tap("m1-tap-country", 0.5) +
-  tap("m1-tap-region", 1.3) +
-  tap("m1-tap-dates", 2.1) +
+  tap("m1-tap-dates", 1.7) +
   tap("m1-tap-button", 2.9) +
   press("m1-press", 2.9);
 
@@ -310,49 +308,24 @@ export function MockCreate() {
       </Layer>
       <Layer opacity={0} name="m1-form">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <BackLink />
-          <div style={title}>새 준비물 리스트</div>
-          <p style={bodyText}>
-            목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
-          </p>
+          <div style={title}>여행 준비물 작성하기</div>
+          <p style={bodyText}>여행지와 기간을 선택하면 여행지에 맞는 준비물 리스트를 작성할게요.</p>
         </header>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
-          <Field label="나라">
-            <div style={{ ...fieldLayer, ...muteSoft }}>
-              <span>나라를 고르세요</span>
+          <Field label="여행지">
+            <div style={{ ...fieldLayer, color: "var(--muted)" }}>
+              <span>어느 나라로 떠나세요?</span>
               <Icon name="expand_more" />
             </div>
             <div {...anim("m1-country", { ...fieldLayer, opacity: 1 })}>
-              <span>일본</span>
+              <span>일본 · 도쿄</span>
               <Icon name="expand_more" />
             </div>
             <Dot name="m1-tap-country" right={24} />
           </Field>
-          <Field label="지역">
-            <div style={{ ...fieldLayer, ...muteSoft }}>
-              <span>지역을 고르세요</span>
-              <Icon name="expand_more" />
-            </div>
-            <div {...anim("m1-region", { ...fieldLayer, opacity: 1 })}>
-              <span>도쿄</span>
-              <Icon name="expand_more" />
-            </div>
-            <div
-              {...anim("m1-region-off", {
-                ...fieldLayer,
-                ...muteSoft,
-                background: "var(--surface-soft)",
-                opacity: 0,
-              })}
-            >
-              <span>나라를 먼저 고르세요</span>
-              <Icon name="expand_more" />
-            </div>
-            <Dot name="m1-tap-region" right={24} />
-          </Field>
           <Field label="여행기간">
             <div style={{ ...fieldLayer, color: "var(--muted)" }}>
-              <span>날짜를 고르세요</span>
+              <span>여행기간을 선택해 주세요.</span>
               <Icon name="calendar_today" />
             </div>
             <div {...anim("m1-dates", { ...fieldLayer, opacity: 1 })}>
@@ -361,7 +334,6 @@ export function MockCreate() {
             </div>
             <Dot name="m1-tap-dates" right={24} />
           </Field>
-          <p style={{ ...smallText, ...sub }}>한국 일반여권·관광 목적 전용</p>
           <div
             {...anim("m1-press", {
               position: "relative",
@@ -375,7 +347,7 @@ export function MockCreate() {
               fontWeight: 500,
             })}
           >
-            준비물 리스트 만들기
+            확인
             <Dot name="m1-tap-button" left="55%" />
           </div>
         </div>

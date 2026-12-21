@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { Frame } from "@/app/_ui/Frame";
 import { Loading } from "@/app/_ui/Loading";
-import { errorText, sub, title } from "@/app/_ui/tokens";
+import { errorText, title } from "@/app/_ui/tokens";
 import TripForm from "./TripForm";
 
 // 만들기 화면: 제목 → 입력 → 핵심 버튼 1개 (docs/design.md "폼 화면").
@@ -12,13 +11,8 @@ export default function NewTripPage({ searchParams }: PageProps<"/trips/new">) {
   return (
     <Frame>
       <header className="flex flex-col" style={{ gap: 8 }}>
-        <Link href="/" className="text-sm underline" style={sub}>
-          처음으로
-        </Link>
-        <h1 style={title}>새 준비물 리스트</h1>
-        <p className="text-base">
-          목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
-        </p>
+        <h1 style={title}>여행 준비물 작성하기</h1>
+        <p className="text-base">여행지와 기간을 선택하면 여행지에 맞는 준비물 리스트를 작성할게요.</p>
       </header>
       <Suspense fallback={<Loading />}>
         <Form searchParams={searchParams} />

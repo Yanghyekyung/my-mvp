@@ -107,7 +107,7 @@ export function DateRangePicker({
         <span style={{ color: start ? "var(--ink)" : "var(--muted)" }}>
           {start
             ? `${show(start)} ~${end ? ` ${show(end)}` : ""}`
-            : "날짜를 고르세요"}
+            : "여행기간을 선택해 주세요."}
         </span>
         <span
           className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2"
