@@ -309,7 +309,7 @@ export function MockCreate() {
       <Layer opacity={0} name="m1-form">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={title}>여행 준비물 작성하기</div>
-          <p style={bodyText}>여행지와 기간을 선택하면 여행지에 맞는 준비물 리스트를 작성할게요.</p>
+          <p style={bodyText}>여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
         </header>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
           <Field label="여행지">
