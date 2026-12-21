@@ -28,6 +28,20 @@ export const ITEM_KEYS: readonly string[] = [
   "duty_free",
 ];
 
+// 나라 자료(country_info)가 없으면 목록에서 숨기는 항목 (2026-12-21). key는 country_info의 kind와 같다.
+// 숨긴 항목은 "n개 중 n개" 개수에도 세지 않는다.
+export const HIDE_WITHOUT_INFO = ["entry", "arrival_card"] as const;
+
+// 자료가 있는 kind들을 받아, 숨길 항목 key를 돌려준다.
+export function hiddenKeys(kinds: readonly string[]) {
+  return HIDE_WITHOUT_INFO.filter((key) => !kinds.includes(key));
+}
+
+// 숨긴 항목을 뺀, 세는 항목 key들.
+export function countedKeys(hidden: readonly string[]) {
+  return ITEM_KEYS.filter((key) => !hidden.includes(key));
+}
+
 // "오늘"은 한국 날짜다. 결과는 YYYY-MM-DD.
 export function todayInKorea(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(

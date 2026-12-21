@@ -5,7 +5,7 @@ import { setCheck, type CustomItem } from "@/app/actions";
 import { Icon } from "@/app/_ui/Icon";
 import { ToastProvider, useNotify } from "@/app/_ui/Toast";
 import { errorText } from "@/app/_ui/tokens";
-import { ITEM_KEYS } from "@/lib/trip";
+import { countedKeys } from "@/lib/trip";
 
 type State = {
   tripId: string;
@@ -15,6 +15,8 @@ type State = {
   // 내가 직접 추가한 항목 (진행 개수에 함께 센다)
   custom: CustomItem[];
   setCustom: React.Dispatch<React.SetStateAction<CustomItem[]>>;
+  // 나라 자료가 없어 목록에서 숨긴 항목 (개수에 세지 않는다)
+  hidden: readonly string[];
 };
 
 const Context = createContext<State | null>(null);
@@ -24,11 +26,13 @@ export function Checks({
   tripId,
   initial,
   initialCustom,
+  hidden,
   children,
 }: {
   tripId: string;
   initial: string[] | null;
   initialCustom: CustomItem[];
+  hidden: readonly string[];
   children: React.ReactNode;
 }) {
   const [checked, setChecked] = useState(() => initial && new Set(initial));
@@ -43,7 +47,7 @@ export function Checks({
   }
 
   return (
-    <Context value={{ tripId, checked, set, custom, setCustom }}>
+    <Context value={{ tripId, checked, set, custom, setCustom, hidden }}>
       <ToastProvider>{children}</ToastProvider>
     </Context>
   );
@@ -61,8 +65,9 @@ export function useCustomItems() {
 
 // "n개 중 n개 확인" + 진행 막대 (docs/design.md "진행 막대")
 export function CheckProgress() {
-  const { checked, custom } = useContext(Context)!;
-  const total = ITEM_KEYS.length + custom.length;
+  const { checked, custom, hidden } = useContext(Context)!;
+  const keys = countedKeys(hidden);
+  const total = keys.length + custom.length;
   if (!checked)
     return (
       <p role="alert" className="text-base" style={errorText}>
@@ -70,7 +75,7 @@ export function CheckProgress() {
       </p>
     );
   const done =
-    ITEM_KEYS.filter((key) => checked.has(key)).length +
+    keys.filter((key) => checked.has(key)).length +
     custom.filter((item) => item.checked).length;
   return (
     <>

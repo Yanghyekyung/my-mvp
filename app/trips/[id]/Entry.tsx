@@ -42,7 +42,7 @@ export default async function Entry({
       <InfoRow
         itemKey="entry"
         name={name}
-        headline="자료 없음"
+        headline="자료 없음 · 공식 안내를 확인하지 못했습니다 (비자가 필요 없다는 뜻은 아닙니다)"
         badges={["기준이 불명확함"]}
       />
     );

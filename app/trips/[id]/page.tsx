@@ -3,7 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { PACKING_ITEMS, stayDays } from "@/lib/trip";
+import {
+  HIDE_WITHOUT_INFO,
+  hiddenKeys,
+  PACKING_ITEMS,
+  stayDays,
+} from "@/lib/trip";
 import ArrivalCard from "./ArrivalCard";
 import { CheckProgress, Checks } from "./Checks";
 import LogReopen from "./LogReopen";
@@ -80,6 +85,17 @@ async function Trip({ id }: { id: string }) {
     .order("id");
   const loadFailed = checkError || customError;
 
+  // 나라 자료가 없는 입국 사전 절차·입국신고서는 목록에서 숨긴다 (2026-12-21).
+  // 못 읽었을 때는 숨기지 않고, 각 줄이 "불러오지 못했습니다"를 보여 준다.
+  const { data: infoKinds, error: infoError } = await supabase
+    .from("country_info")
+    .select("kind")
+    .eq("country_code", trip.country_code)
+    .in("kind", [...HIDE_WITHOUT_INFO]);
+  const hidden = infoError
+    ? []
+    : hiddenKeys((infoKinds ?? []).map((row) => row.kind as string));
+
   return (
     // key: 다른 체크리스트로 옮기면 체크 상태를 새로 시작한다.
     <Checks
@@ -87,6 +103,7 @@ async function Trip({ id }: { id: string }) {
       tripId={id}
       initial={loadFailed ? null : checks.map((c) => c.item_key as string)}
       initialCustom={custom ?? []}
+      hidden={hidden}
     >
       <header className="flex flex-col" style={{ gap: 8 }}>
         <Link href="/" className="text-sm underline" style={sub}>
@@ -154,15 +171,21 @@ async function Trip({ id }: { id: string }) {
         <Suspense fallback={<RowLoading>여권 정보 불러오는 중…</RowLoading>}>
           <Passport countryCode={trip.country_code} />
         </Suspense>
-        <Suspense fallback={<RowLoading>입국 정보 불러오는 중…</RowLoading>}>
-          <Entry
-            countryCode={trip.country_code}
-            stay={stayDays(trip.depart_on, trip.return_on)}
-          />
-        </Suspense>
-        <Suspense fallback={<RowLoading>신고서 정보 불러오는 중…</RowLoading>}>
-          <ArrivalCard countryCode={trip.country_code} />
-        </Suspense>
+        {!hidden.includes("entry") && (
+          <Suspense fallback={<RowLoading>입국 정보 불러오는 중…</RowLoading>}>
+            <Entry
+              countryCode={trip.country_code}
+              stay={stayDays(trip.depart_on, trip.return_on)}
+            />
+          </Suspense>
+        )}
+        {!hidden.includes("arrival_card") && (
+          <Suspense
+            fallback={<RowLoading>신고서 정보 불러오는 중…</RowLoading>}
+          >
+            <ArrivalCard countryCode={trip.country_code} />
+          </Suspense>
+        )}
         <DutyFree />
       </Group>
 

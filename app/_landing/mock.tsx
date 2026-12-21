@@ -1,0 +1,630 @@
+import type { CSSProperties, ReactNode } from "react";
+import { Icon } from "@/app/_ui/Icon";
+import { bold, card, heading, sub, title } from "@/app/_ui/tokens";
+import { press, STEP, tap, track } from "./anim";
+
+// 랜딩의 아이폰 목업 안에 들어가는 "실제 화면"의 축소 그림 3개.
+// 앱의 화면(/trips/new, /trips/[id], /trips)과 같은 토큰·치수로 다시 그렸고, 데이터는 예시다.
+// 그림이라 제목 태그(h1·h2)는 쓰지 않는다: 랜딩의 h1은 첫 화면에 하나만 둔다.
+// 각 요소의 기본 모양은 "결과 화면"이다: 움직임 줄이기 설정이면 움직임이 꺼지고 그 모양 한 장만 보인다.
+
+const ink16 = "rgba(34,34,34,0.16)"; // --ink 16% (체크 칸 누르는 중 후광과 같은 값)
+const bodyText = { fontSize: 16, lineHeight: 1.5 } as const;
+const smallText = { fontSize: 14, lineHeight: 1.43 } as const;
+const labelText = { ...smallText, fontWeight: 500, color: "var(--muted)" } as const;
+
+const anim = (name: string, style?: CSSProperties) =>
+  ({ className: "a", style: { animationName: name, ...style } }) as const;
+
+// 화면 한 장(레이어): 위 64px · 좌우 24px 여백, 섹션 사이 64px (Frame과 같다)
+function Layer({
+  children,
+  name,
+  opacity,
+  gap = 64,
+}: {
+  children: ReactNode;
+  name?: string;
+  opacity?: number;
+  gap?: number;
+}) {
+  return (
+    <div
+      {...(name ? anim(name) : {})}
+      style={{
+        position: "absolute",
+        inset: 0,
+        background: "var(--bg)",
+        padding: "64px 24px",
+        display: "flex",
+        flexDirection: "column",
+        gap,
+        fontFamily: "'Pretendard Variable', Pretendard, system-ui, sans-serif",
+        color: "var(--ink)",
+        overflow: "hidden",
+        ...(name ? { animationName: name } : {}),
+        ...(opacity === undefined ? {} : { opacity }),
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// 손가락이 누르는 자리(--ink 16% 동그라미). 부모에 position이 있어야 한다.
+function Dot({
+  name,
+  left,
+  right,
+}: {
+  name: string;
+  left?: number | string;
+  right?: number | string;
+}) {
+  return (
+    <span
+      {...anim(name, {
+        position: "absolute",
+        left,
+        right,
+        top: "50%",
+        marginTop: -20,
+        width: 40,
+        height: 40,
+        borderRadius: "50%",
+        background: ink16,
+        opacity: 0,
+        zIndex: 5,
+      })}
+    />
+  );
+}
+
+function BackLink() {
+  return (
+    <span className="underline" style={{ ...smallText, ...sub }}>
+      처음으로
+    </span>
+  );
+}
+
+// 체크 칸: 24px, 모서리 8px. 체크 전은 2px --body 선, 체크 후는 --primary 바탕 + --ink 체크.
+function Box({ checked, dot }: { checked?: string; dot?: string }) {
+  return (
+    <span
+      style={{
+        position: "relative",
+        flexShrink: 0,
+        width: 24,
+        height: 24,
+        boxSizing: "border-box",
+        border: "2px solid var(--body)",
+        borderRadius: 8,
+      }}
+    >
+      {checked && (
+        <span
+          {...anim(checked, {
+            position: "absolute",
+            inset: -2,
+            borderRadius: 8,
+            background: "var(--primary)",
+            display: "grid",
+            placeItems: "center",
+            opacity: 1,
+          })}
+        >
+          <Icon name="check" size={20} />
+        </span>
+      )}
+      {dot && <Dot name={dot} left={-8} />}
+    </span>
+  );
+}
+
+// 표 한 줄(카드 안): 체크 칸 · 이름 · 핵심 문구 · "자세히 보기". 눌러서 펼치는 본문을 받는다.
+function Row({
+  name,
+  headline,
+  box,
+  more,
+  dot,
+  body,
+  first,
+}: {
+  name: string;
+  headline?: string;
+  box?: ReactNode;
+  more?: { show: string; hide: string };
+  dot?: string;
+  body?: { name: string; children: ReactNode };
+  first?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        borderTop: first ? undefined : "1px solid var(--hairline)",
+        position: "relative",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 8,
+          padding: "16px 0",
+          position: "relative",
+        }}
+      >
+        {box}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+          <span style={{ ...bodyText, ...bold }}>{name}</span>
+          {headline && <span style={bodyText}>{headline}</span>}
+          {more && (
+            <span
+              className="underline"
+              style={{ ...smallText, ...sub, display: "grid" }}
+            >
+              <span {...anim(more.show, { gridArea: "1 / 1", opacity: 0 })}>
+                자세히 보기
+              </span>
+              <span {...anim(more.hide, { gridArea: "1 / 1", opacity: 1 })}>
+                접기
+              </span>
+            </span>
+          )}
+        </div>
+        {dot && <Dot name={dot} left={100} />}
+      </div>
+      {body && (
+        // 펼침: 줄 높이가 0fr → 1fr로 바뀐다 (본문의 실제 높이만큼 열린다)
+        <div
+          {...anim(body.name, {
+            display: "grid",
+            gridTemplateRows: "1fr",
+          })}
+        >
+          <div style={{ overflow: "hidden", minHeight: 0 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                padding: "0 0 16px 32px",
+              }}
+            >
+              {body.children}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 내 목록의 표 한 줄 (app/TripRow.tsx와 같은 모양)
+function TripCard({ place, date, done }: { place: string; date: string; done: number }) {
+  return (
+    <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
+        <span style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <span style={{ ...bodyText, ...bold }}>{place}</span>
+          <span style={{ ...smallText, ...sub }}>출발일 {date}</span>
+        </span>
+        <span style={bodyText}>14개 중 {done}개 확인</span>
+      </div>
+      <ProgressBar width={`${(done / 14) * 100}%`} />
+    </div>
+  );
+}
+
+function GroupCard({ children, name }: { children: ReactNode; name: string }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={heading}>{name}</div>
+      <div style={{ ...card, padding: "8px 24px" }}>{children}</div>
+    </section>
+  );
+}
+
+function ProgressBar({ width, name }: { width: string; name?: string }) {
+  return (
+    <div
+      style={{
+        background: "var(--hairline-soft)",
+        height: 8,
+        borderRadius: 4,
+        overflow: "hidden",
+      }}
+    >
+      <div
+        {...(name ? anim(name) : {})}
+        style={{
+          background: "var(--ink)",
+          height: "100%",
+          width,
+          borderRadius: 4,
+          ...(name ? { animationName: name } : {}),
+        }}
+      />
+    </div>
+  );
+}
+
+const T = STEP;
+
+/* ───────── 목업 1: 나라·지역·여행기간을 고르고 체크리스트 만들기 ───────── */
+
+const m1Css =
+  track("m1-form", "opacity", [[0, 1], [3.1, 1], [3.4, 0], [5.3, 0], [5.6, 1]]) +
+  track("m1-result", "opacity", [[0, 0], [3.1, 0], [3.4, 1], [5.3, 1], [5.6, 0]]) +
+  // 값이 채워지는 순서: 나라 0.5초에 누름 → 지역 1.3초 → 여행기간 2.1초 → 만들기 2.9초
+  track("m1-country", "opacity", [[0, 0], [0.65, 0], [0.65 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
+  track("m1-region-off", "opacity", [[0, 1], [0.65, 1], [0.65 + T, 0], [3.6, 0], [3.6 + T, 1]]) +
+  track("m1-region", "opacity", [[0, 0], [1.45, 0], [1.45 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
+  track("m1-dates", "opacity", [[0, 0], [2.25, 0], [2.25 + T, 1], [3.6, 1], [3.6 + T, 0]]) +
+  tap("m1-tap-country", 0.5) +
+  tap("m1-tap-region", 1.3) +
+  tap("m1-tap-dates", 2.1) +
+  tap("m1-tap-button", 2.9) +
+  press("m1-press", 2.9);
+
+const fieldBox: CSSProperties = {
+  display: "grid",
+  position: "relative",
+  height: 56,
+  boxSizing: "border-box",
+  border: "1px solid var(--hairline)",
+  borderRadius: "var(--radius-input)",
+  overflow: "hidden",
+  background: "var(--bg)",
+};
+const fieldLayer: CSSProperties = {
+  gridArea: "1 / 1",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  padding: "0 12px",
+  background: "var(--bg)",
+  ...bodyText,
+};
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <span style={labelText}>{label}</span>
+      <div style={fieldBox}>{children}</div>
+    </div>
+  );
+}
+
+const muteSoft = { color: "var(--muted-soft)" } as const;
+
+export function MockCreate() {
+  return (
+    <>
+      <style>{m1Css}</style>
+      {/* 결과: 열린 체크리스트 (맨 아래 깔린다) */}
+      <Layer opacity={1} name="m1-result">
+        <ChecklistTop place="일본 · 도쿄" />
+      </Layer>
+      <Layer opacity={0} name="m1-form">
+        <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <BackLink />
+          <div style={title}>새 체크리스트</div>
+          <p style={bodyText}>
+            목적지와 날짜를 정하면 여행경보·날씨·입국 절차·준비물이 한 곳에 모입니다.
+          </p>
+        </header>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
+          <Field label="나라">
+            <div style={{ ...fieldLayer, ...muteSoft }}>
+              <span>나라를 고르세요</span>
+              <Icon name="expand_more" />
+            </div>
+            <div {...anim("m1-country", { ...fieldLayer, opacity: 1 })}>
+              <span>일본</span>
+              <Icon name="expand_more" />
+            </div>
+            <Dot name="m1-tap-country" right={24} />
+          </Field>
+          <Field label="지역">
+            <div style={{ ...fieldLayer, ...muteSoft }}>
+              <span>지역을 고르세요</span>
+              <Icon name="expand_more" />
+            </div>
+            <div {...anim("m1-region", { ...fieldLayer, opacity: 1 })}>
+              <span>도쿄</span>
+              <Icon name="expand_more" />
+            </div>
+            <div
+              {...anim("m1-region-off", {
+                ...fieldLayer,
+                ...muteSoft,
+                background: "var(--surface-soft)",
+                opacity: 0,
+              })}
+            >
+              <span>나라를 먼저 고르세요</span>
+              <Icon name="expand_more" />
+            </div>
+            <Dot name="m1-tap-region" right={24} />
+          </Field>
+          <Field label="여행기간">
+            <div style={{ ...fieldLayer, color: "var(--muted)" }}>
+              <span>날짜를 고르세요</span>
+              <Icon name="calendar_today" />
+            </div>
+            <div {...anim("m1-dates", { ...fieldLayer, opacity: 1 })}>
+              <span>2026. 12. 24. ~ 2026. 12. 28.</span>
+              <Icon name="calendar_today" />
+            </div>
+            <Dot name="m1-tap-dates" right={24} />
+          </Field>
+          <p style={{ ...smallText, ...sub }}>한국 일반여권·관광 목적 전용</p>
+          <div
+            {...anim("m1-press", {
+              position: "relative",
+              minHeight: 48,
+              borderRadius: "var(--radius-button)",
+              background: "var(--primary)",
+              color: "var(--ink)",
+              display: "grid",
+              placeItems: "center",
+              fontSize: 16,
+              fontWeight: 500,
+            })}
+          >
+            체크리스트 만들기
+            <Dot name="m1-tap-button" left="55%" />
+          </div>
+        </div>
+      </Layer>
+    </>
+  );
+}
+
+// 열린 체크리스트의 위쪽: 제목 · 날짜 · 여행경보·날씨 카드 · 진행 숫자
+function ChecklistTop({ place }: { place: string }) {
+  return (
+    <>
+      <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <BackLink />
+        <div style={title}>{place}</div>
+        <p style={bodyText}>2026-12-24 ~ 2026-12-28 · 체류 5일</p>
+        <span
+          className="underline"
+          style={{ ...bodyText, fontWeight: 500, alignSelf: "flex-start" }}
+        >
+          날짜 수정
+        </span>
+      </header>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
+        <TopCard
+          name="여행경보"
+          icon
+          headline="도쿄에 해당하는 경보는 목록에 없습니다"
+        />
+        <TopCard name="날씨" headline="평균 최고 10.5°C · 최저 3.2°C" />
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
+          <p style={bodyText}>14개 중 0개 확인</p>
+          <ProgressBar width="0%" />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TopCard({
+  name,
+  headline,
+  icon,
+}: {
+  name: string;
+  headline: string;
+  icon?: boolean;
+}) {
+  return (
+    <div style={{ ...card, padding: "8px 24px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "16px 0" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ ...bodyText, ...bold }}>{name}</span>
+          {icon && (
+            <span style={{ color: "var(--muted)", display: "flex" }}>
+              <Icon name="info" size={20} />
+            </span>
+          )}
+        </span>
+        <span style={bodyText}>{headline}</span>
+        <span className="underline" style={{ ...smallText, ...sub }}>
+          자세히 보기
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── 목업 2: 항목을 눌러 출처와 확인 기준일 보기 ───────── */
+
+const m2Css =
+  // 입국 사전 절차: 0.6초에 누름 → 펼침. 입국신고서: 2.7초에 누름 → 펼침. 5.3초에 모두 접힘.
+  track("m2-open1", "grid-template-rows", [[0, "0fr"], [0.75, "0fr"], [0.75 + T, "1fr"], [5.3, "1fr"], [5.6, "0fr"]]) +
+  track("m2-open2", "grid-template-rows", [[0, "0fr"], [2.85, "0fr"], [2.85 + T, "1fr"], [5.3, "1fr"], [5.6, "0fr"]]) +
+  track("m2-show1", "opacity", [[0, 1], [0.75, 1], [0.75 + T, 0], [5.3, 0], [5.6, 1]]) +
+  track("m2-hide1", "opacity", [[0, 0], [0.75, 0], [0.75 + T, 1], [5.3, 1], [5.6, 0]]) +
+  track("m2-show2", "opacity", [[0, 1], [2.85, 1], [2.85 + T, 0], [5.3, 0], [5.6, 1]]) +
+  track("m2-hide2", "opacity", [[0, 0], [2.85, 0], [2.85 + T, 1], [5.3, 1], [5.6, 0]]) +
+  // 면세점 줄은 움직이지 않는다: "자세히 보기"가 그대로 보인다
+  track("m2-show3", "opacity", [[0, 1], [5.6, 1]]) +
+  track("m2-hide3", "opacity", [[0, 0], [5.6, 0]]) +
+  tap("m2-tap1", 0.6) +
+  tap("m2-tap2", 2.7);
+
+const sourceLine = (name: string, date: string) => (
+  <p style={{ ...smallText, ...sub }}>
+    {name} · 확인 기준일 {date} · <span className="underline">출처</span>
+  </p>
+);
+
+export function MockSources() {
+  return (
+    <>
+      <style>{m2Css}</style>
+      <Layer opacity={1} gap={16}>
+        {/* 스크롤한 모습: 먼저 확인할 것 카드의 가운데 줄들 */}
+        <GroupCard name="먼저 확인할 것">
+          <Row
+            first
+            name="입국 사전 절차"
+            headline="무비자"
+            box={<Box />}
+            more={{ show: "m2-show1", hide: "m2-hide1" }}
+            dot="m2-tap1"
+            body={{
+              name: "m2-open1",
+              children: (
+                <>
+                  <p style={bodyText}>
+                    단기체재 90일 이내. 사업을 운영하거나 보수를 받는 활동은 제외
+                  </p>
+                  {sourceLine("주대한민국 일본국대사관", "2026-12-16")}
+                </>
+              ),
+            }}
+          />
+          <Row
+            name="입국신고서"
+            headline="Visit Japan Web (입국심사·세관신고)"
+            box={<Box />}
+            more={{ show: "m2-show2", hide: "m2-hide2" }}
+            dot="m2-tap2"
+            body={{
+              name: "m2-open2",
+              children: (
+                <>
+                  <p style={bodyText}>
+                    작성 시기: 일본 도착 전에 미리 등록 (마감 시한 안내 없음)
+                  </p>
+                  <span className="underline" style={{ ...bodyText, ...bold }}>
+                    공식 사이트에서 작성
+                  </span>
+                  {sourceLine("일본 디지털청", "2026-12-16")}
+                </>
+              ),
+            }}
+          />
+          <Row
+            name="면세점 인도장 위치"
+            headline="인천공항 터미널 1·2 기준"
+            box={<Box />}
+            more={{ show: "m2-show3", hide: "m2-hide3" }}
+          />
+        </GroupCard>
+      </Layer>
+    </>
+  );
+}
+
+/* ───────── 목업 3: 체크하고 확인을 누르면 내 목록에 남는다 ───────── */
+
+export const M3_SCROLL = 330;
+
+const m3Css =
+  track("m3-check", "opacity", [[0, 1], [2.7, 1], [3.0, 0], [5.3, 0], [5.6, 1]]) +
+  track("m3-list", "opacity", [[0, 0], [2.7, 0], [3.0, 1], [5.3, 1], [5.6, 0]]) +
+  track("m3-scroll", "transform", [
+    [0, "translateY(0)"],
+    [1.9, "translateY(0)"],
+    [1.9 + T, `translateY(-${M3_SCROLL}px)`],
+    [3.3, `translateY(-${M3_SCROLL}px)`],
+    [3.3 + T, "translateY(0)"],
+    [5.6, "translateY(0)"],
+  ]) +
+  track("m3-box1", "opacity", [[0, 0], [0.65, 0], [0.65 + T, 1], [3.3, 1], [3.3 + T, 0], [5.6, 0]]) +
+  track("m3-box2", "opacity", [[0, 0], [1.35, 0], [1.35 + T, 1], [3.3, 1], [3.3 + T, 0], [5.6, 0]]) +
+  track("m3-p0", "opacity", [[0, 1], [0.65, 1], [0.65 + T, 0], [3.3, 0], [3.3 + T, 1], [5.6, 1]]) +
+  track("m3-p1", "opacity", [[0, 0], [0.65, 0], [0.65 + T, 1], [1.35, 1], [1.35 + T, 0], [5.6, 0]]) +
+  track("m3-p2", "opacity", [[0, 0], [1.35, 0], [1.35 + T, 1], [3.3, 1], [3.3 + T, 0], [5.6, 0]]) +
+  track("m3-bar", "width", [[0, "0%"], [0.65, "0%"], [0.65 + T, "7.14%"], [1.35, "7.14%"], [1.35 + T, "14.29%"], [3.3, "14.29%"], [3.3 + T, "0%"], [5.6, "0%"]]) +
+  tap("m3-tap1", 0.5) +
+  tap("m3-tap2", 1.2) +
+  tap("m3-tap-ok", 2.4) +
+  press("m3-press", 2.4);
+
+export function MockCheck() {
+  const stack = { display: "grid" } as const;
+  const cell = { gridArea: "1 / 1" } as const;
+  return (
+    <>
+      <style>{m3Css}</style>
+      {/* 결과: 내 목록 */}
+      <Layer opacity={1} name="m3-list">
+        <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <BackLink />
+          <div style={title}>내 체크리스트</div>
+        </header>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>
+          <div
+            style={{
+              minHeight: 48,
+              borderRadius: "var(--radius-button)",
+              background: "var(--primary)",
+              display: "grid",
+              placeItems: "center",
+              fontSize: 16,
+              fontWeight: 500,
+            }}
+          >
+            새 체크리스트 만들기
+          </div>
+          <TripCard place="일본 · 도쿄" date="2026-12-24" done={2} />
+          <TripCard place="베트남 · 다낭" date="2027-02-10" done={0} />
+          <TripCard place="프랑스 · 파리" date="2027-04-02" done={0} />
+        </div>
+      </Layer>
+      <Layer opacity={0} name="m3-check" gap={32}>
+        <div {...anim("m3-scroll", { display: "flex", flexDirection: "column", gap: 32 })}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span style={stack}>
+              <span {...anim("m3-p0", { ...cell, ...bodyText, opacity: 0 })}>14개 중 0개 확인</span>
+              <span {...anim("m3-p1", { ...cell, ...bodyText, opacity: 0 })}>14개 중 1개 확인</span>
+              <span {...anim("m3-p2", { ...cell, ...bodyText, opacity: 1 })}>14개 중 2개 확인</span>
+            </span>
+            <ProgressBar width="14.29%" name="m3-bar" />
+          </div>
+          <GroupCard name="먼저 확인할 것">
+            <Row first name="여권" box={<Box checked="m3-box1" dot="m3-tap1" />} />
+            <Row name="입국 사전 절차" headline="무비자" box={<Box />} more={undefined} />
+            <Row
+              name="입국신고서"
+              headline="Visit Japan Web (입국심사·세관신고)"
+              box={<Box checked="m3-box2" dot="m3-tap2" />}
+            />
+          </GroupCard>
+          <GroupCard name="기본 준비물">
+            <Row first name="해외 결제되는 카드" box={<Box />} />
+            <Row name="현금" box={<Box />} />
+            <Row name="휴대폰 충전기·보조배터리" box={<Box />} />
+          </GroupCard>
+          <div
+            {...anim("m3-press", {
+              position: "relative",
+              marginTop: 32,
+              minHeight: 48,
+              borderRadius: "var(--radius-button)",
+              background: "var(--primary)",
+              color: "var(--ink)",
+              display: "grid",
+              placeItems: "center",
+              fontSize: 16,
+              fontWeight: 500,
+            })}
+          >
+            확인
+            <Dot name="m3-tap-ok" left="50%" />
+          </div>
+        </div>
+      </Layer>
+    </>
+  );
+}

@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인하지 않아도 열 수 있는 주소
-const PUBLIC_PATHS = ["/login", "/auth/callback"];
+// `/`는 로그아웃한 사람에게 랜딩이다. 로그인한 사람의 `/`는 아래에서 `/home`(메인)으로 넘긴다.
+const PUBLIC_PATHS = ["/", "/login", "/auth/callback"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -39,16 +40,24 @@ export async function proxy(request: NextRequest) {
   let target: string | null = null;
   if (!signedIn && !PUBLIC_PATHS.includes(pathname)) target = "/login";
   if (signedIn && pathname === "/login") target = "/";
-  if (!target) return response;
 
-  const redirect = NextResponse.redirect(new URL(target, request.url));
-  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  // 로그인한 사람의 `/`는 주소는 그대로 두고 메인 화면(/home)을 보여 준다.
+  const rewriteTo = signedIn && pathname === "/" ? "/home" : null;
+  if (!target && !rewriteTo) return response;
+
+  const next = target
+    ? NextResponse.redirect(new URL(target, request.url))
+    : NextResponse.rewrite(new URL(rewriteTo!, request.url), { request });
+  response.cookies.getAll().forEach((cookie) => next.cookies.set(cookie));
   Object.entries(authHeaders).forEach(([key, value]) =>
-    redirect.headers.set(key, value),
+    next.headers.set(key, value),
   );
-  return redirect;
+  return next;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // 그림 파일(공유 미리보기 이미지 등)은 로그인 없이 열려야 한다.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp)$).*)",
+  ],
 };

@@ -34,7 +34,7 @@ export async function createTrip(
   const dateError = checkDates(departOn, returnOn, todayInKorea());
   if (dateError) return { error: dateError };
 
-  // 목록(19개)에 있는 나라만 받는다.
+  // 목록(countries 표)에 있는 나라만 받는다.
   const { data: country, error: countryError } = await supabase
     .from("countries")
     .select("code")

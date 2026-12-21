@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { ITEM_KEYS } from "@/lib/trip";
+import { countedKeys, hiddenKeys } from "@/lib/trip";
 import { Frame } from "@/app/_ui/Frame";
 import { Loading } from "@/app/_ui/Loading";
 import { ToastProvider } from "@/app/_ui/Toast";
@@ -48,7 +48,7 @@ export default function TripsPage() {
 type Row = {
   id: string;
   depart_on: string;
-  countries: { name_ko: string };
+  countries: { name_ko: string; country_info: { kind: string }[] };
   cities: { name_ko: string } | null;
   checks: { item_key: string }[];
   custom_items: { checked: boolean }[];
@@ -64,7 +64,7 @@ async function Trips() {
   const { data: trips, error } = await supabase
     .from("trips")
     .select(
-      "id, depart_on, countries(name_ko), cities(name_ko), checks(item_key), custom_items(checked)",
+      "id, depart_on, countries(name_ko, country_info(kind)), cities(name_ko), checks(item_key), custom_items(checked)",
     )
     .order("depart_on")
     .order("created_at")
@@ -92,6 +92,9 @@ async function Trips() {
         const place = trip.cities
           ? `${trip.countries.name_ko} · ${trip.cities.name_ko}`
           : trip.countries.name_ko;
+        const counted = countedKeys(
+          hiddenKeys(trip.countries.country_info.map((row) => row.kind)),
+        );
         return (
           // 카드는 링크이고, 삭제 버튼은 링크 밖(카드 아래 오른쪽)에 둔다.
           <li key={trip.id} className="flex flex-col" style={{ gap: 8 }}>
@@ -99,9 +102,9 @@ async function Trips() {
               id={trip.id}
               place={place}
               departOn={trip.depart_on}
-              total={ITEM_KEYS.length + trip.custom_items.length}
+              total={counted.length + trip.custom_items.length}
               done={
-                trip.checks.filter((c) => ITEM_KEYS.includes(c.item_key))
+                trip.checks.filter((c) => counted.includes(c.item_key))
                   .length + trip.custom_items.filter((c) => c.checked).length
               }
             />
