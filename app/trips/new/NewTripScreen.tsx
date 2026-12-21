@@ -13,13 +13,15 @@ import TripForm from "./TripForm";
 
 // 만들기 화면: 제목 → 입력 → 핵심 버튼 1개 (docs/design.md "폼 화면").
 // 로그인한 사람의 메인(`/`, app/home)과 `/trips/new`가 같은 화면을 쓴다 (2026-12-21).
+// header=false이면 맨 위 공통 헤더를 뺀다(메인 `/`는 헤더가 없다, 2026-12-21 메이커).
 export default function NewTripScreen({
   searchParams,
-}: Pick<PageProps<"/trips/new">, "searchParams">) {
+  header = true,
+}: Pick<PageProps<"/trips/new">, "searchParams"> & { header?: boolean }) {
   return (
     <Frame>
       <header className="flex flex-col" style={{ gap: 8 }}>
-        <AppHeader name="준비물 작성" />
+        {header && <AppHeader name="준비물 작성" />}
         <h1 style={title}>여행 준비물 작성하기</h1>
         <p className="text-base">여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
       </header>
