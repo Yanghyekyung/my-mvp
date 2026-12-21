@@ -82,7 +82,8 @@ export default function TripForm({
         startTransition(() => formAction(formData));
       }}
       className="flex flex-col"
-      style={{ gap: "var(--gap)" }}
+      // 여행지·여행기간·확인을 카드 한 장에 담고 그림자를 준다 (2026-12-21, 메이커)
+      style={{ ...card, boxShadow: "var(--shadow)", gap: "var(--gap)" }}
     >
       <PlacePicker
         label="여행지"
