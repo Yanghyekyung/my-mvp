@@ -22,14 +22,11 @@ function Layer({
   name,
   opacity,
   gap = 64,
-  center = false,
 }: {
   children: ReactNode;
   name?: string;
   opacity?: number;
   gap?: number;
-  // true면 안의 내용을 폰 화면 높이의 가운데에 둔다 (첫 번째 목업의 작성 화면, 2026-12-21 메이커)
-  center?: boolean;
 }) {
   return (
     <div
@@ -41,7 +38,6 @@ function Layer({
         padding: "64px 24px",
         display: "flex",
         flexDirection: "column",
-        justifyContent: center ? "center" : "flex-start",
         gap,
         fontFamily: "'Pretendard Variable', Pretendard, system-ui, sans-serif",
         color: "var(--ink)",
@@ -344,7 +340,7 @@ export function MockCreate() {
       <Layer opacity={1} name="m1-result">
         <ChecklistTop place="일본 · 도쿄" photo="/countries/JP.jpg" />
       </Layer>
-      <Layer opacity={0} name="m1-form" center>
+      <Layer opacity={0} name="m1-form">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={title}>여행 준비물 작성하기</div>
           <p style={bodyText}>여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
@@ -899,7 +895,7 @@ export function MockCheck() {
       {/* 결과: 내 목록 */}
       <Layer opacity={1} name="m3-list">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <BackLink name="내 목록" />
+          <BackLink name="내 여행 준비물 리스트" />
           <div style={title}>내 준비물 리스트</div>
         </header>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: -24 }}>

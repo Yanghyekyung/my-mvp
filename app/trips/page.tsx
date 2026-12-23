@@ -17,9 +17,10 @@ export default function TripsPage() {
   return (
     <Frame>
       <ToastProvider>
-        <header className="flex flex-col" style={{ gap: 8 }}>
-          <AppHeader name="내 목록" />
-          <h1 style={title}>내 여행 준비물 리스트</h1>
+        {/* 제목과 목록 사이는 40px: 화면 틀의 간격 64px에서 24px를 줄인다 (2026-12-21, 메이커) */}
+        <header className="flex flex-col" style={{ gap: 8, marginBottom: -24 }}>
+          <AppHeader name="내 여행 준비물 리스트" />
+          <h1 style={title}>내 여행지 리스트</h1>
         </header>
         <Refresh />
         <Suspense fallback={<Loading />}>

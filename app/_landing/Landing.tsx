@@ -48,8 +48,8 @@ function StartButton() {
   return (
     <Link
       href="/trips/new"
-      className={`inline-flex w-full items-center justify-center text-center sm:w-auto ${primaryButtonClass}`}
-      style={{ ...primaryButton, minWidth: 200 }}
+      className={`flex w-full items-center justify-center text-center ${primaryButtonClass}`}
+      style={primaryButton}
     >
       시작하기
     </Link>
@@ -95,12 +95,19 @@ export default function Landing() {
         </section>
       ))}
 
-      <section
-        className="flex flex-col items-center text-center"
-        style={{ gap: "var(--gap)" }}
+      {/* 시작하기는 화면 맨 아래에 폭 가득 고정한다 (2026-12-21, 메이커: "시작하기 버튼 cta 풀 하단고정").
+          고정 막대가 마지막 내용을 가리지 않게 같은 높이의 빈 칸을 둔다. */}
+      <div aria-hidden style={{ height: 48 }} />
+      <div
+        className="fixed inset-x-0 bottom-0 z-10"
+        style={{
+          background: "var(--bg)",
+          borderTop: "1px solid var(--hairline)",
+          padding: "16px var(--pad) max(16px, env(safe-area-inset-bottom))",
+        }}
       >
         <StartButton />
-      </section>
+      </div>
     </Frame>
   );
 }
