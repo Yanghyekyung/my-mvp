@@ -82,11 +82,8 @@ export function PlacePicker({
 
   return (
     <div className="flex flex-col" style={{ gap: 8 }}>
-      <label
-        htmlFor={id}
-        className="text-sm"
-        style={{ fontWeight: 500, color: "var(--muted)" }}
-      >
+      {/* 라벨은 화면에서 뺐다(2026-12-23, 메이커). 화면 읽기 프로그램에는 남긴다. */}
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <input type="hidden" name="country_code" value={countryCode} />
@@ -100,7 +97,7 @@ export function PlacePicker({
         onClick={open}
       >
         <span style={{ color: text ? "var(--ink)" : "var(--muted)" }}>
-          {text || "어느 나라로 떠나세요?"}
+          {text || "어디로 떠나세요?"}
         </span>
         <span
           className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2"

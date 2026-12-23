@@ -99,11 +99,8 @@ export function DateRangePicker({
     <div className="flex flex-col" style={{ gap: 8 }}>
       {!hideField && (
         <>
-          <label
-            htmlFor={id}
-            className="text-sm"
-            style={{ fontWeight: 500, color: "var(--muted)" }}
-          >
+          {/* 라벨은 화면에서 뺐다(2026-12-23, 메이커). 화면 읽기 프로그램에는 남긴다. */}
+          <label htmlFor={id} className="sr-only">
             {label}
           </label>
           <input type="hidden" name={nameStart} value={start} />
@@ -119,7 +116,7 @@ export function DateRangePicker({
             <span style={{ color: start ? "var(--ink)" : "var(--muted)" }}>
               {start
                 ? `${show(start)} ~${end ? ` ${show(end)}` : ""}`
-                : "여행기간을 선택해 주세요."}
+                : "언제 떠나세요?"}
             </span>
             <span
               className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2"

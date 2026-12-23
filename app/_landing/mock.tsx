@@ -11,7 +11,6 @@ import { press, STEP, tap, track } from "./anim";
 const ink16 = "rgba(34,34,34,0.16)"; // --ink 16% (체크 칸 누르는 중 후광과 같은 값)
 const bodyText = { fontSize: 16, lineHeight: 1.5 } as const;
 const smallText = { fontSize: 14, lineHeight: 1.43 } as const;
-const labelText = { ...smallText, fontWeight: 500, color: "var(--muted)" } as const;
 
 const anim = (name: string, style?: CSSProperties) =>
   ({ className: "a", style: { animationName: name, ...style } }) as const;
@@ -321,13 +320,8 @@ const fieldLayer: CSSProperties = {
   ...bodyText,
 };
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <span style={labelText}>{label}</span>
-      <div style={fieldBox}>{children}</div>
-    </div>
-  );
+function Field({ children }: { children: ReactNode }) {
+  return <div style={fieldBox}>{children}</div>;
 }
 
 const muteSoft = { color: "var(--muted-soft)" } as const;
@@ -342,8 +336,8 @@ export function MockCreate() {
       </Layer>
       <Layer opacity={0} name="m1-form">
         <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={title}>여행 준비물 작성하기</div>
-          <p style={bodyText}>여행지와 여행 기간을 선택하면 맞춤 준비물 리스트를 만들어 드릴게요.</p>
+          <div style={title}>여행 준비물, 빠짐없이 챙겨요</div>
+          <p style={bodyText}>언제 어디로 떠나는지 알려주시면 준비물 리스트를 만들어 드려요.</p>
         </header>
         <div
           style={{
@@ -355,9 +349,9 @@ export function MockCreate() {
             marginTop: -24,
           }}
         >
-          <Field label="여행지">
+          <Field>
             <div style={{ ...fieldLayer, color: "var(--muted)" }}>
-              <span>어느 나라로 떠나세요?</span>
+              <span>어디로 떠나세요?</span>
               <Icon name="expand_more" />
             </div>
             <div {...anim("m1-country", { ...fieldLayer, opacity: 1 })}>
@@ -366,9 +360,9 @@ export function MockCreate() {
             </div>
             <Dot name="m1-tap-country" right={24} />
           </Field>
-          <Field label="여행기간">
+          <Field>
             <div style={{ ...fieldLayer, color: "var(--muted)" }}>
-              <span>여행기간을 선택해 주세요.</span>
+              <span>언제 떠나세요?</span>
               <Icon name="calendar_today" />
             </div>
             <div {...anim("m1-dates", { ...fieldLayer, opacity: 1 })}>
