@@ -43,7 +43,6 @@ export default async function Entry({
         itemKey="entry"
         name={name}
         headline="자료 없음 · 공식 안내를 확인하지 못했습니다 (비자가 필요 없다는 뜻은 아닙니다)"
-        badges={["기준이 불명확함"]}
       />
     );
 
@@ -67,7 +66,6 @@ export default async function Entry({
         rows.map((row) => ({
           checkedAt: row.checked_on,
           maxAgeDays: MAX_AGE_DAYS,
-          unclear: !judged.confirmed,
         })),
       )}
     >

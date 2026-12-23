@@ -1,5 +1,4 @@
 import { io } from "next/cache";
-import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
 import { bold } from "@/app/_ui/tokens";
 import { badgesFor, InfoRow, SourceLine } from "./ui";
@@ -43,12 +42,8 @@ export default async function ArrivalCard({
         itemKey="arrival_card"
         name={name}
         headline="자료 없음 · 공식 안내를 확인하지 못했습니다 (신고서가 필요 없다는 뜻은 아닙니다)"
-        badges={["기준이 불명확함"]}
       />
     );
-
-  // 작성 시기 값이 갈리거나 공식 출처가 없으면 "확인됨"을 붙이지 않는다 (D11).
-  const unclear = !judgeEntry(rows, 0).confirmed;
 
   return (
     <InfoRow
@@ -59,7 +54,6 @@ export default async function ArrivalCard({
         rows.map((row) => ({
           checkedAt: row.checked_on,
           maxAgeDays: MAX_AGE_DAYS,
-          unclear,
         })),
       )}
     >

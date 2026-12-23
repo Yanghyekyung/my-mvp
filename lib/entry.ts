@@ -6,7 +6,7 @@ export type InfoRow = {
   is_official: boolean;
 };
 
-// 공식 출처가 1개 이상이고 값이 하나면 "확인됨". 그 밖은 "기준이 불명확함".
+// 공식 출처가 1개 이상이고 값이 하나면 "확인됨". 그 밖은 확정하지 않는다(체류 일수를 판정하지 않는다).
 // 체류 일수는 확인된 무비자 기간이 있을 때만 비교한다.
 // "사전 신청"(ESTA·ETA)도 비자 없이 머무는 기간이라 같이 비교한다.
 export function judgeEntry(rows: InfoRow[], stay: number) {

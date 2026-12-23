@@ -35,26 +35,19 @@ export default async function Passport({ countryCode }: { countryCode: string })
         itemKey="passport"
         name={name}
         headline="이 나라의 유효기간 기준은 자료 없음. 출발 전에 항공사나 대사관에 확인하세요."
-        badges={["기준이 불명확함"]}
       />
     );
-
-  // 값이 갈리거나 공식 출처가 없으면 "기준이 불명확함" (Entry와 같은 규칙)
-  const unclear =
-    new Set(rows.map((r) => r.value_text)).size > 1 ||
-    !rows.some((r) => r.is_official);
 
   return (
     <InfoRow
       itemKey="passport"
       name={name}
       headline={rows.map((r) => r.value_text).join(" / ")}
-      // 정상이면 배지도, 펼치는 본문·출처도 보이지 않는다. 문제가 있을 때만 배지를 붙인다.
+      // 정상이면 배지도, 펼치는 본문·출처도 보이지 않는다. 오래됐을 때만 배지를 붙인다.
       badges={badgesFor(
         rows.map((row) => ({
           checkedAt: row.checked_on,
           maxAgeDays: MAX_AGE_DAYS,
-          unclear,
         })),
       )}
     />

@@ -66,7 +66,7 @@ async function MyTrips() {
   return (
     <section className="flex flex-col" style={{ gap: "var(--gap)" }}>
       <div className="flex items-center justify-between">
-        <h2 style={heading}>내 여행</h2>
+        <h2 style={heading}>내 여행지</h2>
         <Link href="/trips" className="underline" style={{ fontWeight: 500 }}>
           더보기
         </Link>

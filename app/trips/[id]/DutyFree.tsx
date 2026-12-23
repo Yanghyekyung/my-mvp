@@ -32,7 +32,7 @@ export default function DutyFree() {
       name="면세점 인도장 위치"
       headline="인천공항 터미널 1·2 기준"
       badges={badgesFor([
-        { checkedAt: CHECKED_ON, maxAgeDays: 30, unclear: false },
+        { checkedAt: CHECKED_ON, maxAgeDays: 30 },
       ])}
     >
       {PLACES.map((p) => (

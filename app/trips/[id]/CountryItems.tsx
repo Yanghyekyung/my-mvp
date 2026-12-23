@@ -1,5 +1,4 @@
 import { io } from "next/cache";
-import { judgeEntry } from "@/lib/entry";
 import { createClient } from "@/lib/supabase/server";
 import { badgesFor, InfoRow, RowText, SourceLine } from "./ui";
 
@@ -50,7 +49,6 @@ export default async function CountryItems({
           headline={`${countryName} 지역은 서비스 준비중이에요`}
         />
       );
-    const unclear = !judgeEntry(found, 0).confirmed;
 
     return (
       <InfoRow
@@ -62,7 +60,6 @@ export default async function CountryItems({
           found.map((row) => ({
             checkedAt: row.checked_on,
             maxAgeDays: MAX_AGE_DAYS,
-            unclear,
           })),
         )}
       >

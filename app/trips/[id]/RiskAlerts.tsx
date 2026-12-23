@@ -151,7 +151,7 @@ export default async function RiskAlerts({
   }
   const hasData = result.alerts.length > 0 || result.refresh === "updated";
   const badges = !hasData
-    ? ["기준이 불명확함"]
+    ? []
     : badgesFor(
         (shown.length > 0
           ? shown.map((a) => a.fetched_at)
@@ -159,7 +159,6 @@ export default async function RiskAlerts({
         ).map((checkedAt) => ({
           checkedAt,
           maxAgeDays: MAX_AGE_DAYS,
-          unclear: false,
         })),
       );
 
@@ -216,7 +215,7 @@ export default async function RiskAlerts({
           logAs="risk"
         />
       ) : (
-        <p className="text-base">아직 확인하지 못했습니다 · 기준이 불명확함</p>
+        <p className="text-base">아직 확인하지 못했습니다</p>
       )}
 
       {hasMap && (

@@ -89,7 +89,7 @@ export default async function Weather({
     );
 
   const { average } = weather;
-  // 날씨는 과거 평균이라 "확인됨 / 기준이 불명확함" 판정을 붙이지 않는다 (S5).
+  // 날씨는 과거 평균이라 "확인됨" 판정을 하지 않는다 (S5).
   return (
     <InfoRow
       name={name}

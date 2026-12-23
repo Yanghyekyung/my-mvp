@@ -30,20 +30,13 @@ export function Badge({ children }: { children: React.ReactNode }) {
 type Entry = {
   checkedAt: string;
   maxAgeDays: number;
-  // 공식 출처가 없거나 값이 갈리면 "기준이 불명확함"을 붙인다.
-  unclear: boolean;
 };
 
-// 기존 SourceNote와 같은 규칙: 하나라도 불명확하면 "기준이 불명확함",
-// 하나라도 오래됐으면 "확인한 지 오래됨". 문제가 없으면 아무 배지도 붙이지 않는다
-// ("확인됨" 라벨은 2026-12-19에 뺐다. 이상이 있는 것만 알린다).
+// 하나라도 오래됐으면 "확인한 지 오래됨". 그 밖에는 배지를 붙이지 않는다
+// ("확인됨" 라벨은 2026-12-19에, "기준이 불명확함" 라벨은 2026-12-23에 뺐다).
 export function badgesFor(entries: Entry[]) {
-  const badges: string[] = [];
-  const unclear = entries.some((e) => e.unclear);
   const stale = entries.some((e) => isStale(e.checkedAt, e.maxAgeDays));
-  if (unclear) badges.push("기준이 불명확함");
-  if (stale) badges.push("확인한 지 오래됨");
-  return badges;
+  return stale ? ["확인한 지 오래됨"] : [];
 }
 
 // 출처 · 확인 기준일 · 출처 링크 (서브텍스트)
